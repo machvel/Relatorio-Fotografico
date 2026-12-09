@@ -493,7 +493,9 @@ async function fetchReports(){
 
 async function createReport(data){
   state.listDirty = true;
-  const id = slugify(`${data.embarcacao}-${data.turma}-${data.periodo}`) || ('relatorio-' + Date.now());
+  // Identificação única: inclui setor, título e a hora de criação, então dois relatórios no mesmo período nunca se misturam.
+  const base = slugify(`${data.embarcacao}-${data.turma}-${data.periodo}-${data.setor||''}-${data.tituloRelatorio||''}`) || 'relatorio';
+  const id = `${base}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`;
   const header = {...data, criadoEm: Date.now(), photoCount: 0};
   await settleWrite(db.collection('reports').doc(id).set(header));
   return id;
