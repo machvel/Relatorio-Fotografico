@@ -1153,10 +1153,11 @@ async function buildPDFDoc(reportId, opts){
       const sideRuns = richParse(chunk[0].sideRich) || ((chunk[0].sideBody||'').trim() ? [{t: chunk[0].sideBody}] : []);
       let pX = 40, pW = PW - 80, pTop = areaTop, pH = areaH, sideRect = null;
       if(sideOn){
-        const SGAP = 12, STW = 250;
-        if(sidePos === 'right'){ pW = PW - 80 - STW - SGAP; sideRect = {x: PW - 40 - STW, y: areaTop, w: STW, h: areaH}; }
-        else if(sidePos === 'left'){ pX = 40 + STW + SGAP; pW = PW - 80 - STW - SGAP; sideRect = {x: 40, y: areaTop, w: STW, h: areaH}; }
-        else { const th = Math.min(130, Math.round(areaH * 0.33)); pH = areaH - th - SGAP; sideRect = {x: 40, y: areaTop + areaH - th, w: PW - 80, h: th}; }
+        // Com a caixa de texto, tudo termina na mesma borda direita da caixa da tarefa (PW-60), para alinhar.
+        const SGAP = 12, STW = 250, RIGHT = PW - 60;
+        if(sidePos === 'right'){ pW = RIGHT - STW - SGAP - 40; sideRect = {x: RIGHT - STW, y: areaTop, w: STW, h: areaH}; }
+        else if(sidePos === 'left'){ pX = 40 + STW + SGAP; pW = RIGHT - pX; sideRect = {x: 40, y: areaTop, w: STW, h: areaH}; }
+        else { const th = Math.min(130, Math.round(areaH * 0.33)); pW = RIGHT - 40; pH = areaH - th - SGAP; sideRect = {x: 40, y: areaTop + areaH - th, w: RIGHT - 40, h: th}; }
       }
 
       if(pageMode === 'text'){
