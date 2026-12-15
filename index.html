@@ -2357,7 +2357,17 @@ function renderAddTextPage(){
   }
 }
 
+// Redesenha a tela do relatório mantendo a rolagem onde estava (a marcação de "nova página" não volta para cima).
 function renderReportBody(){
+  const saved = [];
+  let n = document.getElementById('main');
+  while(n){ if(n.scrollTop > 0) saved.push([n, n.scrollTop]); n = n.parentElement; }
+  const se = document.scrollingElement; const wy = se ? se.scrollTop : 0;
+  renderReportBodyInner();
+  saved.forEach(([e,t])=>{ e.scrollTop = t; });
+  if(se && wy) se.scrollTop = wy;
+}
+function renderReportBodyInner(){
   const header = state.currentHeader;
   document.getElementById('hdr-title').textContent = header ? `${header.embarcacao} — ${header.turma}` : 'Relatório';
   document.getElementById('hdr-sub').textContent = header ? header.periodo : '';
