@@ -2363,7 +2363,16 @@ function renderReportBody(){
   let n = document.getElementById('main');
   while(n){ if(n.scrollTop > 0) saved.push([n, n.scrollTop]); n = n.parentElement; }
   const se = document.scrollingElement; const wy = se ? se.scrollTop : 0;
+  // No computador, a lista de fotos da tarefa selecionada rola dentro do próprio painel lateral.
+  const panelScroll = {};
+  document.querySelectorAll('.task-group[data-task] > .task-group-rows').forEach(el=>{
+    if(el.scrollTop > 0) panelScroll[el.parentElement.getAttribute('data-task')] = el.scrollTop;
+  });
   renderReportBodyInner();
+  document.querySelectorAll('.task-group[data-task] > .task-group-rows').forEach(el=>{
+    const t = panelScroll[el.parentElement.getAttribute('data-task')];
+    if(t) el.scrollTop = t;
+  });
   saved.forEach(([e,t])=>{ e.scrollTop = t; });
   if(se && wy) se.scrollTop = wy;
 }
