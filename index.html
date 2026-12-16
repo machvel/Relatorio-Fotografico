@@ -1765,7 +1765,7 @@ function reportItemHtml(r){
     <div class="report-item${selected?' selected':''}" data-id="${r.id}">
       <div class="ri-left">
         <div class="ri-title">${escapeHtml(r.header.embarcacao)} — ${escapeHtml(r.header.turma)}</div>
-        <div class="ri-sub">${escapeHtml(r.header.tituloRelatorio || r.header.periodo || '')}</div>
+        <div class="ri-sub">${escapeHtml([r.header.tituloRelatorio, r.header.periodo].filter(Boolean).join(' · '))}</div>
       </div>
       <div class="ri-count">${r.count} 📷</div>
       <button class="ri-del" data-id="${r.id}" style="background:none;border:none;color:var(--danger);font-size:18px;padding:6px;cursor:pointer;flex:none;">✕</button>
@@ -1774,21 +1774,24 @@ function reportItemHtml(r){
 }
 
 const SETOR_ORDER = ['Máquinas', 'Passadiço', 'Embarcação', 'Outros'];
-const FOLDER_KEY = 'folders-open-v1';
+const FOLDER_KEY = 'folders-open-v2';
+const MESES_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 function reportPath(r){
   const h = r.header || {};
   const turma = (h.turma||'').trim() || 'Sem turma';
   const setor = SETOR_ORDER.includes(h.setor) ? h.setor : 'Outros';
-  const data = (h.periodo||'').trim() || 'Sem data';
-  return [turma, setor, data];
+  let mes = 'Sem data';
+  if(h.criadoEm){ const d = new Date(h.criadoEm); mes = MESES_PT[d.getMonth()] + ' de ' + d.getFullYear(); }
+  return [turma, mes, setor];   // Turma › Mês e ano (da criação) › Setor › relatório
 }
 const newestOf = list => list.reduce((m,r)=> Math.max(m, (r.header && r.header.criadoEm) || 0), 0);
 // Nomes das pastas de um nível, já na ordem certa
 function folderNames(list, level){
   const names = [...new Set(list.map(r=>reportPath(r)[level]))];
   if(level === 0) return names.sort((a,b)=> a.localeCompare(b,'pt-BR',{numeric:true}));
-  if(level === 1) return names.sort((a,b)=> SETOR_ORDER.indexOf(a) - SETOR_ORDER.indexOf(b));
-  return names.sort((a,b)=> newestOf(list.filter(r=>reportPath(r)[2]===b)) - newestOf(list.filter(r=>reportPath(r)[2]===a)));
+  if(level === 2) return names.sort((a,b)=> SETOR_ORDER.indexOf(a) - SETOR_ORDER.indexOf(b));
+  // meses: o mais novo primeiro
+  return names.sort((a,b)=> newestOf(list.filter(r=>reportPath(r)[1]===b)) - newestOf(list.filter(r=>reportPath(r)[1]===a)));
 }
 function getOpenFolders(){
   try{ const raw = localStorage.getItem(FOLDER_KEY); return raw === null ? null : new Set(JSON.parse(raw)); }catch(e){ return null; }
@@ -1835,18 +1838,18 @@ function buildReportListHtml(reports){
 function targetPickerHtml(){
   return `<label>Relatório de destino</label>
     <input type="hidden" id="f-target-report" value="">
-    <div class="hint">Navegue pelas pastas: turma, setor e data.</div>
+    <div class="hint">Navegue pelas pastas: turma, mês e setor.</div>
     <div id="tp-box"></div>`;
 }
 function bindTargetPicker(container, others){
   const box = container.querySelector('#tp-box');
   const hidden = container.querySelector('#f-target-report');
   const h = state.currentHeader;
-  let path = h ? reportPath({header:h}).slice(0,2) : [];   // começa na pasta onde a tarefa está hoje
+  let path = h ? reportPath({header:h}).slice(0,3) : [];   // começa na pasta onde a tarefa está hoje
   const draw = ()=>{
     const level = path.length;
     let pool = others.filter(r=>{ const p = reportPath(r); return path.every((x,i)=>p[i]===x); });
-    if(pool.length === 0 && level > 0){ path = []; return draw(); }
+    if(pool.length === 0 && level > 0){ path = path.slice(0, -1); return draw(); }
     let crumbs = `<button type="button" data-p="0">Início</button>`;
     path.forEach((x,i)=>{ crumbs += `<span>›</span><button type="button" data-p="${i+1}">${escapeHtml(x)}</button>`; });
     let opts = '', names = [];
