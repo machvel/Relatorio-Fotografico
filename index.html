@@ -366,13 +366,11 @@ async function toggleEntryPageBreak(key){
   renderReportBody();
 }
 
-// Nova ordem ao soltar um GRUPO de itens sobre um alvo: o grupo entra no lugar do alvo (na ordem em que estava)
-// e os itens daquele ponto em diante descem. Soltando mais acima, o grupo fica antes do alvo; mais abaixo, depois.
-function groupMoveOrder(list, selSet, target){
+// Nova ordem ao soltar itens ENTRE duas fotos: os itens entram (na ordem em que estavam) antes do alvo (after=false) ou depois dele (after=true).
+function groupMoveOrder(list, selSet, target, after){
   if(selSet.has(target)) return list.slice();
   const sel = list.filter(x=>selSet.has(x));
   if(!sel.length) return list.slice();
-  const after = list.indexOf(target) > list.indexOf(sel[0]);
   const rest = list.filter(x=>!selSet.has(x));
   const ti = rest.indexOf(target);
   rest.splice(after ? ti + 1 : ti, 0, ...sel);
@@ -440,7 +438,7 @@ function bindRowMultiSelect(main){
       badge.style.left = (e.clientX + 12) + 'px'; badge.style.top = (e.clientY + 12) + 'px';
       document.body.appendChild(badge);
       const scroller = getComputedStyle(rowsEl).overflowY === 'auto' ? rowsEl : window;
-      let target = null, lastY = e.clientY;
+      let target = null, after = false, lastY = e.clientY;
       const iv = setInterval(()=>{
         const top = scroller === window ? 0 : rowsEl.getBoundingClientRect().top;
         const bottom = scroller === window ? window.innerHeight : rowsEl.getBoundingClientRect().bottom;
@@ -450,17 +448,16 @@ function bindRowMultiSelect(main){
         ev.preventDefault(); lastY = ev.clientY;
         badge.style.left = (ev.clientX + 12) + 'px'; badge.style.top = (ev.clientY + 12) + 'px';
         rows().forEach(r=>r.classList.remove('drop-above','drop-below'));
-        target = null;
+        target = null; after = false;
+        let bd = 1e9;
         for(const r of rows()){
           if(selKeys.has(keyOf(r))) continue;
           const b = r.getBoundingClientRect();
-          if(ev.clientY >= b.top - 4 && ev.clientY <= b.bottom + 4){ target = r; break; }
+          const mid = (b.top + b.bottom) / 2;
+          const d = (ev.clientY >= b.top && ev.clientY <= b.bottom) ? 0 : Math.min(Math.abs(ev.clientY - b.top), Math.abs(ev.clientY - b.bottom));
+          if(d < bd){ bd = d; target = r; after = ev.clientY > mid; }
         }
-        if(target){
-          const keys = rows().map(keyOf);
-          const first = keys.findIndex(k=>selKeys.has(k));
-          target.classList.add(keys.indexOf(keyOf(target)) > first ? 'drop-below' : 'drop-above');
-        }
+        if(target) target.classList.add(after ? 'drop-below' : 'drop-above');
       };
       const end = (ev, commit)=>{
         document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
@@ -468,7 +465,7 @@ function bindRowMultiSelect(main){
         rows().forEach(r=>{ r.style.opacity = ''; r.classList.remove('drop-above','drop-below'); });
         if(!commit || !target) return;
         const keys = rows().map(keyOf);
-        const newKeys = groupMoveOrder(keys, selKeys, keyOf(target));
+        const newKeys = groupMoveOrder(keys, selKeys, keyOf(target), after);
         const baseTs = Date.now();
         newKeys.forEach((k,i)=>{ const en = state.currentEntries.find(x=>x.key===k); if(en) en.ts = baseTs + i; });
         state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
@@ -2919,14 +2916,33 @@ function renderAdd(){
         card.style.boxShadow = '0 10px 28px rgba(0,0,0,.35)'; card.style.transition = 'none';
         if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
       };
+      // alvo = foto mais próxima do ponteiro; 'after' diz se solta depois (true) ou antes (false) dela
+      let dropAfter = false;
       const targetAt = (x, y)=>{
+        const r0 = cards[0].getBoundingClientRect();
+        const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
+        let best = -1, bd = 1e9;
         for(let j=0;j<cards.length;j++){
           if(j===idx) continue;
           if(group && state.pendSel.has(state.pendingPhotos[j])) continue;
           const r = cards[j].getBoundingClientRect();
-          if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return j;
+          const cx = (r.left+r.right)/2, cy = (r.top+r.bottom)/2;
+          const d = multiCol ? Math.abs(y-cy)*3 + Math.abs(x-cx) : Math.abs(y-cy);
+          if(d < bd){ bd = d; best = j; dropAfter = multiCol ? x > cx : y > cy; }
         }
-        return -1;
+        return best;
+      };
+      const markDrop = t=>{
+        cards.forEach((c, j)=>{
+          c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : '';
+          c.style.boxShadow = '';
+        });
+        if(t >= 0){
+          const r0 = cards[0].getBoundingClientRect();
+          const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
+          const k = multiCol ? (dropAfter ? '8px 0' : '-8px 0') : (dropAfter ? '0 8px' : '0 -8px');
+          cards[t].style.boxShadow = k + ' 0 0 var(--orange)';
+        }
       };
       const finish = (commit, x, y)=>{
         clearTimeout(timer);
@@ -2935,15 +2951,11 @@ function renderAdd(){
         cards.forEach((c, j)=>{ c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''; });
         if(!was) return;
         const to = commit ? targetAt(x, y) : -1;
-        if(to >= 0 && group){
-          // grupo: entra no lugar do alvo e as fotos dali em diante descem
-          state.pendingPhotos = groupMoveOrder(state.pendingPhotos, state.pendSel, state.pendingPhotos[to]);
-          state.pendSel.clear();
-        } else if(to >= 0){
-          // troca só as duas fotos de lugar; as outras não se mexem
-          const tmp = state.pendingPhotos[idx];
-          state.pendingPhotos[idx] = state.pendingPhotos[to];
-          state.pendingPhotos[to] = tmp;
+        if(to >= 0){
+          // solta ENTRE duas fotos: a foto (ou o grupo marcado) entra antes/depois da mais próxima
+          const moved = group ? state.pendSel : new Set([state.pendingPhotos[idx]]);
+          state.pendingPhotos = groupMoveOrder(state.pendingPhotos, moved, state.pendingPhotos[to], dropAfter);
+          if(group) state.pendSel.clear();
         }
         renderPhotoList();
       };
@@ -2966,7 +2978,7 @@ function renderAdd(){
         e.preventDefault();
         card.style.transform = `translate(${dx}px, ${dy + (window.scrollY - st.sy)}px)`;
         const t = targetAt(e.clientX, e.clientY);
-        cards.forEach((c, j)=>{ c.style.outline = (j===t) ? '3px solid var(--orange)' : (state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''); });
+        markDrop(t);
         if(e.clientY < 70) window.scrollBy(0, -14);
         else if(e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
       });
