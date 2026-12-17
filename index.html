@@ -180,6 +180,18 @@
   .phase-Outro{background:#E8DAEF;color:#6C3483;}
   .entry-row .er-meta{font-size:11px;color:var(--muted);margin-top:2px;}
   .entry-row .er-del{background:none;border:none;color:var(--danger);font-size:18px;padding:6px;cursor:pointer;flex:none;}
+  .pick-btn,.row-sel{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #9aa7bd;background:rgba(255,255,255,.92);color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin:0;}
+  .pick-btn.on,.row-sel.on{background:var(--blue);border-color:var(--blue);}
+  .pick-btn.on::after,.row-sel.on::after{content:'✓';}
+  .entry-row.picked{background:#eaf1ff;outline:2px solid var(--blue);border-radius:9px;}
+  .entry-row.drop-above{box-shadow:0 -4px 0 0 var(--orange);}
+  .entry-row.drop-below{box-shadow:0 4px 0 0 var(--orange);}
+  .group-badge{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.3);}
+  #row-sel-bar,#sel-bar{display:none;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;}
+  #row-sel-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:40;box-shadow:0 8px 22px rgba(0,0,0,.3);max-width:calc(100vw - 24px);}
+  #sel-bar{margin-bottom:10px;}
+  #row-sel-bar.show,#sel-bar.show{display:flex;}
+  #row-sel-bar button,#sel-bar button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;}
   .drag-handle{background:none;border:none;color:var(--muted);font-size:17px;padding:6px 8px;cursor:grab;touch-action:none;flex:none;}
   .dragging-item{opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.18);background:#fff;border-radius:9px;}
 
@@ -351,6 +363,124 @@ async function toggleEntryPageBreak(key){
   await updateEntry(state.currentReportId, key, {pageBreakBefore: newVal});
   entry.pageBreakBefore = newVal;
   renderReportBody();
+}
+
+// Nova ordem ao soltar um GRUPO de itens sobre um alvo: o grupo entra no lugar do alvo (na ordem em que estava)
+// e os itens daquele ponto em diante descem. Soltando mais acima, o grupo fica antes do alvo; mais abaixo, depois.
+function groupMoveOrder(list, selSet, target){
+  if(selSet.has(target)) return list.slice();
+  const sel = list.filter(x=>selSet.has(x));
+  if(!sel.length) return list.slice();
+  const after = list.indexOf(target) > list.indexOf(sel[0]);
+  const rest = list.filter(x=>!selSet.has(x));
+  const ti = rest.indexOf(target);
+  rest.splice(after ? ti + 1 : ti, 0, ...sel);
+  return rest;
+}
+function updateRowSelBar(){
+  let bar = document.getElementById('row-sel-bar');
+  const n = document.querySelectorAll('.entry-row.picked').length;
+  if(!bar){
+    bar = document.createElement('div'); bar.id = 'row-sel-bar';
+    bar.innerHTML = '<span id="rsb-text"></span><button type="button" id="rsb-clear">Limpar</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#rsb-clear').onclick = ()=>{
+      state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
+      document.querySelectorAll('.entry-row.picked').forEach(r=>r.classList.remove('picked'));
+      document.querySelectorAll('.row-sel.on').forEach(b=>b.classList.remove('on'));
+      updateRowSelBar();
+    };
+  }
+  bar.classList.toggle('show', n > 0 && state.screen === 'report');
+  bar.querySelector('#rsb-text').textContent = n + (n===1 ? ' foto selecionada' : ' fotos selecionadas') + (n>1 ? ' · arraste a ☰ de uma delas para mover o grupo' : ' · selecione mais para mover juntas');
+}
+function bindRowMultiSelect(main){
+  if(!state.rowSel || state.rowSel.report !== state.currentReportId) state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
+  main.querySelectorAll('.task-group-rows').forEach(rowsEl=>{
+    const task = decodeURIComponent(rowsEl.getAttribute('data-task-rows'));
+    const rows = ()=> Array.from(rowsEl.querySelectorAll('.entry-row'));
+    const keyOf = r => r.getAttribute('data-key');
+    const paint = ()=>{
+      const on = state.rowSel.task === task ? state.rowSel.keys : new Set();
+      rows().forEach(r=>{ const p = on.has(keyOf(r)); r.classList.toggle('picked', p); const b = r.querySelector('.row-sel'); if(b) b.classList.toggle('on', p); });
+      updateRowSelBar();
+    };
+    const toggle = (key, range)=>{
+      if(state.rowSel.task !== task) state.rowSel = {task, keys:new Set(), last:null, report:state.currentReportId};
+      const keys = rows().map(keyOf);
+      if(range && state.rowSel.last && keys.includes(state.rowSel.last)){
+        const a = keys.indexOf(state.rowSel.last), b = keys.indexOf(key);
+        keys.slice(Math.min(a,b), Math.max(a,b)+1).forEach(k=>state.rowSel.keys.add(k));
+      } else if(state.rowSel.keys.has(key)) state.rowSel.keys.delete(key);
+      else state.rowSel.keys.add(key);
+      state.rowSel.last = key;
+      paint();
+    };
+    rowsEl.querySelectorAll('.row-sel').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); toggle(b.getAttribute('data-key'), e.shiftKey); }; });
+    // Shift/Ctrl + clique na própria linha
+    rowsEl.addEventListener('click', e=>{
+      if(!(e.shiftKey || e.ctrlKey || e.metaKey)) return;
+      if(e.target.closest('button,input,textarea,select')) return;
+      const r = e.target.closest('.entry-row'); if(!r) return;
+      e.preventDefault(); window.getSelection && window.getSelection().removeAllRanges();
+      toggle(keyOf(r), e.shiftKey);
+    });
+    // Arrastar o grupo pela alça ☰ de uma foto selecionada
+    rowsEl.addEventListener('pointerdown', e=>{
+      const h = e.target.closest('.drag-handle'); if(!h) return;
+      const row = h.closest('.entry-row'); if(!row || !rowsEl.contains(row)) return;
+      const S = state.rowSel;
+      if(S.task !== task || !S.keys.has(keyOf(row))) return;
+      const selKeys = new Set(rows().map(keyOf).filter(k=>S.keys.has(k)));
+      if(selKeys.size < 2) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      rows().filter(r=>selKeys.has(keyOf(r))).forEach(r=>{ r.style.opacity = '.45'; });
+      const badge = document.createElement('div'); badge.className = 'group-badge'; badge.textContent = selKeys.size + ' fotos';
+      badge.style.left = (e.clientX + 12) + 'px'; badge.style.top = (e.clientY + 12) + 'px';
+      document.body.appendChild(badge);
+      const scroller = getComputedStyle(rowsEl).overflowY === 'auto' ? rowsEl : window;
+      let target = null, lastY = e.clientY;
+      const iv = setInterval(()=>{
+        const top = scroller === window ? 0 : rowsEl.getBoundingClientRect().top;
+        const bottom = scroller === window ? window.innerHeight : rowsEl.getBoundingClientRect().bottom;
+        if(lastY < top + 70) scroller.scrollBy(0, -16); else if(lastY > bottom - 70) scroller.scrollBy(0, 16);
+      }, 30);
+      const move = ev=>{
+        ev.preventDefault(); lastY = ev.clientY;
+        badge.style.left = (ev.clientX + 12) + 'px'; badge.style.top = (ev.clientY + 12) + 'px';
+        rows().forEach(r=>r.classList.remove('drop-above','drop-below'));
+        target = null;
+        for(const r of rows()){
+          if(selKeys.has(keyOf(r))) continue;
+          const b = r.getBoundingClientRect();
+          if(ev.clientY >= b.top - 4 && ev.clientY <= b.bottom + 4){ target = r; break; }
+        }
+        if(target){
+          const keys = rows().map(keyOf);
+          const first = keys.findIndex(k=>selKeys.has(k));
+          target.classList.add(keys.indexOf(keyOf(target)) > first ? 'drop-below' : 'drop-above');
+        }
+      };
+      const end = (ev, commit)=>{
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
+        clearInterval(iv); badge.remove();
+        rows().forEach(r=>{ r.style.opacity = ''; r.classList.remove('drop-above','drop-below'); });
+        if(!commit || !target) return;
+        const keys = rows().map(keyOf);
+        const newKeys = groupMoveOrder(keys, selKeys, keyOf(target));
+        const baseTs = Date.now();
+        newKeys.forEach((k,i)=>{ const en = state.currentEntries.find(x=>x.key===k); if(en) en.ts = baseTs + i; });
+        state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
+        renderReportBody();
+        Promise.all(newKeys.map((k,i)=> updateEntry(state.currentReportId, k, {ts: baseTs + i})))
+          .catch(err=>{ console.error('Erro ao salvar ordem das fotos', err); showToast('Erro ao salvar a nova ordem.'); });
+      };
+      const up = ev=> end(ev, true), cancel = ev=> end(ev, false);
+      document.addEventListener('pointermove', move, {passive:false});
+      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
+    }, true);
+    paint();
+  });
 }
 
 // Generic press-and-drag reordering for a flat list of sibling items inside `container`.
@@ -1378,6 +1508,7 @@ const sideEl = document.getElementById('side-list');
 
 function render(){
   const __se = document.getElementById('side-editor'); if(__se && state.screen !== 'report') __se.remove();
+  const __rb = document.getElementById('row-sel-bar'); if(__rb && state.screen !== 'report') __rb.classList.remove('show');
   updateSplitClass();
   renderScreen();
   syncSidebar();
@@ -2453,6 +2584,7 @@ function renderReportBodyInner(){
       const row = `
       ${header}
       <div class="entry-row" data-key="${entry.key}">
+        <button type="button" class="row-sel" data-key="${entry.key}" aria-label="Selecionar foto"></button>
         <button class="drag-handle">☰</button>
         <img src="${entry.photo}">
         <div class="er-info">
@@ -2663,6 +2795,7 @@ function renderReportBodyInner(){
         .catch(e=> console.error('Erro ao salvar ordem das fotos', e));
     });
   });
+  bindRowMultiSelect(main);
 }
 
 function renderAdd(){
@@ -2686,6 +2819,7 @@ function renderAdd(){
         <div class="hint">Todas as fotos abaixo serão salvas nesta mesma tarefa.</div>
 
         <label style="margin-top:16px;">Fotos</label>
+        <div id="sel-bar"></div>
         <div id="photo-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;"></div>
         <button class="btn btn-ghost" id="btn-photo">📷 Tirar / escolher fotos (pode selecionar várias)</button>
 
@@ -2702,15 +2836,28 @@ function renderAdd(){
   if(__prefill){ const ft = document.getElementById('f-task'); if(ft) ft.value = __prefill; }
 
   const photoList = document.getElementById('photo-list');
+  const selBar = document.getElementById('sel-bar');
+  if(!state.pendSel) state.pendSel = new Set();
+  let lastPick = null;
+  function updateSelBar(){
+    // tira da seleção fotos que não existem mais
+    [...state.pendSel].forEach(p=>{ if(!state.pendingPhotos.includes(p)) state.pendSel.delete(p); });
+    const n = state.pendSel.size;
+    selBar.classList.toggle('show', n > 0);
+    selBar.innerHTML = n > 0 ? `<span>${n} ${n===1?'foto selecionada':'fotos selecionadas'}${n>1?' · arraste uma delas para mover o grupo':' · selecione mais para mover juntas'}</span><button type="button" id="sel-clear">Limpar</button>` : '';
+    const c = document.getElementById('sel-clear'); if(c) c.onclick = ()=>{ state.pendSel.clear(); renderPhotoList(); };
+  }
   function renderPhotoList(){
     if(state.pendingPhotos.length === 0){
       photoList.innerHTML = '';
+      state.pendSel.clear(); updateSelBar();
       return;
     }
     photoList.innerHTML = state.pendingPhotos.map((p, i)=>`
       <div style="position:relative;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:8px;">
         <img src="${p.dataUrl}" style="display:block;width:100%;max-height:min(55vh,360px);object-fit:contain;background:#eef1f6;border-radius:7px;">
         <div style="position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;">
+          ${state.pendingPhotos.length > 1 ? `<button type="button" class="pick-btn${state.pendSel.has(p)?' on':''}" data-idx="${i}" aria-label="Selecionar foto"></button>` : ''}
           <span style="background:rgba(31,56,100,.9);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:6px 11px;">${i+1}/${state.pendingPhotos.length}</span>
         </div>
         <button class="photo-remove" data-idx="${i}" title="Remover foto" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--border);color:var(--danger);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);">✕</button>
@@ -2726,6 +2873,18 @@ function renderAdd(){
       </div>
     `).join('');
 
+    // seleção de várias fotos (círculo, ou Shift/Ctrl + clique)
+    const pick = (idx, range)=>{
+      const p = state.pendingPhotos[idx];
+      if(range && lastPick !== null && state.pendingPhotos[lastPick]){
+        const a = Math.min(lastPick, idx), b = Math.max(lastPick, idx);
+        for(let j=a;j<=b;j++) state.pendSel.add(state.pendingPhotos[j]);
+      } else if(state.pendSel.has(p)) state.pendSel.delete(p);
+      else state.pendSel.add(p);
+      lastPick = idx;
+      renderPhotoList();
+    };
+    photoList.querySelectorAll('.pick-btn').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); pick(Number(b.getAttribute('data-idx')), e.shiftKey); }; });
     photoList.querySelectorAll('.phase-btn').forEach(btn=>{
       btn.onclick = ()=>{
         const idx = Number(btn.getAttribute('data-idx'));
@@ -2741,14 +2900,18 @@ function renderAdd(){
     });
     // ----- arrastar para reordenar (segurar a foto e arrastar; no celular, segurar ~0,3 s) -----
     const cards = Array.from(photoList.children);
+    updateSelBar();
     cards.forEach((card, idx)=>{
+      if(state.pendSel.has(state.pendingPhotos[idx])) card.style.outline = '3px solid var(--blue)';
       card.style.cursor = 'grab';
       card.style.userSelect = 'none'; card.style.webkitUserSelect = 'none'; card.style.webkitTouchCallout = 'none';
       card.addEventListener('contextmenu', e=> e.preventDefault());
       const img = card.querySelector('img'); if(img){ img.draggable = false; }
-      let st = null, timer = null;
+      let st = null, timer = null, group = false;
       const begin = ()=>{
         if(!st || st.on) return;
+        group = state.pendSel.has(state.pendingPhotos[idx]) && state.pendSel.size > 1;
+        if(group) cards.forEach((c, j)=>{ if(j!==idx && state.pendSel.has(state.pendingPhotos[j])) c.style.opacity = '.45'; });
         st.on = true; window.__dragPhoto = true;
         try{ card.setPointerCapture(st.id); }catch(e){}
         card.style.zIndex = 50; card.style.opacity = '.92'; card.style.cursor = 'grabbing';
@@ -2758,6 +2921,7 @@ function renderAdd(){
       const targetAt = (x, y)=>{
         for(let j=0;j<cards.length;j++){
           if(j===idx) continue;
+          if(group && state.pendSel.has(state.pendingPhotos[j])) continue;
           const r = cards[j].getBoundingClientRect();
           if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return j;
         }
@@ -2767,10 +2931,14 @@ function renderAdd(){
         clearTimeout(timer);
         if(!st) return;
         const was = st.on; st = null; window.__dragPhoto = false;
-        cards.forEach(c=>{ c.style.outline = ''; });
+        cards.forEach((c, j)=>{ c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''; });
         if(!was) return;
         const to = commit ? targetAt(x, y) : -1;
-        if(to >= 0){
+        if(to >= 0 && group){
+          // grupo: entra no lugar do alvo e as fotos dali em diante descem
+          state.pendingPhotos = groupMoveOrder(state.pendingPhotos, state.pendSel, state.pendingPhotos[to]);
+          state.pendSel.clear();
+        } else if(to >= 0){
           // troca só as duas fotos de lugar; as outras não se mexem
           const tmp = state.pendingPhotos[idx];
           state.pendingPhotos[idx] = state.pendingPhotos[to];
@@ -2797,11 +2965,15 @@ function renderAdd(){
         e.preventDefault();
         card.style.transform = `translate(${dx}px, ${dy + (window.scrollY - st.sy)}px)`;
         const t = targetAt(e.clientX, e.clientY);
-        cards.forEach((c, j)=>{ c.style.outline = (j===t) ? '3px solid var(--blue)' : ''; });
+        cards.forEach((c, j)=>{ c.style.outline = (j===t) ? '3px solid var(--orange)' : (state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''); });
         if(e.clientY < 70) window.scrollBy(0, -14);
         else if(e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
       });
-      card.addEventListener('pointerup', e=> finish(true, e.clientX, e.clientY));
+      card.addEventListener('pointerup', e=>{
+        const wasOn = !!(st && st.on), mod = e.shiftKey || e.ctrlKey || e.metaKey;
+        finish(true, e.clientX, e.clientY);
+        if(!wasOn && mod && !e.target.closest('button,input,select,textarea')) pick(idx, e.shiftKey);
+      });
       card.addEventListener('pointercancel', ()=> finish(false));
     });
     if(!window.__dragPhotoTouchGuard){
@@ -2812,6 +2984,7 @@ function renderAdd(){
     photoList.querySelectorAll('.photo-remove').forEach(btn=>{
       btn.onclick = ()=>{
         const idx = Number(btn.getAttribute('data-idx'));
+        state.pendSel.delete(state.pendingPhotos[idx]);
         state.pendingPhotos.splice(idx, 1);
         renderPhotoList();
       };
