@@ -771,6 +771,7 @@ function richFromEditor(root){
       if(stl.color){ const c = rteNormColor(stl.color); if(c) s.c = c; }
       if(stl.fontFamily){ const f = rteFontKey(stl.fontFamily); if(f) s.f = f; }
       if(stl.fontSize && /px$/.test(stl.fontSize)){ const z = Math.round(parseFloat(stl.fontSize) * 13 / 14); if(z >= 6 && z <= 72) s.z = z; }
+      else if(stl.fontSize && /pt$/.test(stl.fontSize)){ const z = Math.round(parseFloat(stl.fontSize) * 4 / 3 * 13 / 14); if(z >= 6 && z <= 72) s.z = z; }
     }
     const block = (tag==='DIV' || tag==='P' || tag==='LI' || tag==='UL' || tag==='OL');
     if(block && !endsNL()) push('\n', st);
@@ -791,6 +792,39 @@ function richFromEditor(root){
   }
   if(runs.length) runs[0].t = runs[0].t.replace(/^\s+/,'');
   return runs.filter(r=>r.t);
+}
+// Colar mantendo a formatação (negrito, itálico, sublinhado, cor, fonte, tamanho, listas e quebras de linha)
+// do que foi copiado — de outra caixa de texto do app, do Word, de uma página da internet etc.
+// Só as formatações que o PDF suporta são mantidas; o resto vira texto simples.
+function enableRichPaste(ed){
+  ed.addEventListener('paste', e=>{
+    const cd = e.clipboardData || window.clipboardData;
+    if(!cd) return;
+    e.preventDefault();
+    const html = cd.getData('text/html');
+    const plain = cd.getData('text/plain') || '';
+    let runs = null;
+    if(html){
+      try{
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script,style,meta,title,head').forEach(n=>n.remove());
+        // copiar dentro de uma caixa do app: o navegador acrescenta o estilo padrão da caixa em tudo — tira o que é igual ao padrão
+        const cs = getComputedStyle(ed);
+        const defColor = rteNormColor(cs.color), defFont = rteFontKey(cs.fontFamily);
+        const defZ = Math.round(parseFloat(cs.fontSize) * 13 / 14);
+        runs = richFromEditor(doc.body).map(r=>{
+          const o = Object.assign({}, r);
+          if(o.z === defZ) delete o.z;
+          if(o.c && o.c === defColor) delete o.c;
+          if(o.f && o.f === defFont) delete o.f;
+          return o;
+        });
+        if(!runs.length || !runs.some(r=>String(r.t).trim())) runs = null;
+      }catch(err){ runs = null; }
+    }
+    if(runs) document.execCommand('insertHTML', false, richToHtml(runs));
+    else document.execCommand('insertText', false, plain);
+  });
 }
 function richToHtml(runs){
   return runs.map(r=>{
@@ -1812,7 +1846,7 @@ function openSideEditor(key){
   });
   const restoreSel = ()=>{ ed.focus(); if(savedRange){ const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
   const fmt = (cmd, val)=>{ restoreSel(); try{ document.execCommand('styleWithCSS', false, true); }catch(e){} document.execCommand(cmd, false, val); };
-  ed.addEventListener('paste', e=>{ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+  enableRichPaste(ed);
   ov.querySelectorAll('#se-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{ if(b.dataset.cmd) fmt(b.dataset.cmd); else if(b.dataset.color) fmt('foreColor', b.dataset.color); };
@@ -2408,11 +2442,7 @@ function renderAddTextPage(){
     try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
     document.execCommand(cmd, false, val);
   };
-  ed.addEventListener('paste', e=>{
-    e.preventDefault();
-    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
-    document.execCommand('insertText', false, t);
-  });
+  enableRichPaste(ed);
   document.querySelectorAll('#rte-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{
