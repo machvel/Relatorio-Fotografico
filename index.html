@@ -743,7 +743,7 @@ function rteFontKey(f){
 }
 function richFromEditor(root){
   const runs = [];
-  const sameStyle = (a,b)=> !!a.b===!!b.b && !!a.i===!!b.i && !!a.u===!!b.u && (a.c||'')===(b.c||'') && (a.f||'')===(b.f||'') && (a.z||0)===(b.z||0);
+  const sameStyle = (a,b)=> !!a.b===!!b.b && !!a.i===!!b.i && !!a.u===!!b.u && (a.c||'')===(b.c||'') && (a.f||'')===(b.f||'') && (a.z||0)===(b.z||0) && (a.a||'')===(b.a||'');
   const push = (t, st)=>{
     if(!t) return;
     const l = runs[runs.length-1];
@@ -774,6 +774,11 @@ function richFromEditor(root){
       else if(stl.fontSize && /pt$/.test(stl.fontSize)){ const z = Math.round(parseFloat(stl.fontSize) * 4 / 3 * 13 / 14); if(z >= 6 && z <= 72) s.z = z; }
     }
     const block = (tag==='DIV' || tag==='P' || tag==='LI' || tag==='UL' || tag==='OL');
+    if(block){
+      const al = ((stl && stl.textAlign) || node.getAttribute('align') || '').toLowerCase();
+      if(al==='center') s.a = 'c'; else if(al==='right' || al==='end') s.a = 'r'; else if(al==='justify') s.a = 'j';
+      else if(al==='left' || al==='start') delete s.a;
+    }
     if(block && !endsNL()) push('\n', st);
     if(tag==='LI'){
       const par = node.parentNode;
@@ -793,6 +798,69 @@ function richFromEditor(root){
   if(runs.length) runs[0].t = runs[0].t.replace(/^\s+/,'');
   return runs.filter(r=>r.t);
 }
+const RTE_ALIGN_ICON = (()=>{
+  const mk = ls => `<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" style="display:block;margin:auto"><g stroke="currentColor" stroke-width="2" stroke-linecap="round">${ls.map((l,i)=>`<line x1="${l[0]}" x2="${l[1]}" y1="${2+i*3.3}" y2="${2+i*3.3}"/>`).join('')}</g></svg>`;
+  return {
+    l: mk([[1,17],[1,11],[1,17],[1,9]]),
+    c: mk([[1,17],[4,14],[1,17],[5,13]]),
+    r: mk([[1,17],[7,17],[1,17],[9,17]]),
+    j: mk([[1,17],[1,17],[1,17],[1,17]])
+  };
+})();
+const RTE_PAINT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v6H11v3"/><rect x="9" y="15" width="4" height="6" rx="1"/></svg>';
+
+// Pincel de formatação (como no Word): copia a formatação onde está o cursor/seleção e aplica no próximo trecho selecionado.
+function enableFormatPainter(ed, btn){
+  if(!btn) return;
+  let fmt = null, sticky = false;
+  const selInside = ()=>{ const sel = window.getSelection(); return sel.rangeCount && ed.contains(sel.anchorNode); };
+  const capture = ()=>{
+    if(!selInside()){ showToast('Clique no texto que tem a formatação que você quer copiar.'); return false; }
+    const sel = window.getSelection();
+    const n = sel.anchorNode; const el = n.nodeType === 1 ? n : n.parentElement;
+    const cs = getComputedStyle(el);
+    let col = ''; try{ col = document.queryCommandValue('foreColor'); }catch(e){}
+    let blk = el; while(blk && blk !== ed && !/^(DIV|P|LI)$/.test(blk.tagName)) blk = blk.parentElement;
+    const al = getComputedStyle(blk || ed).textAlign;
+    fmt = {
+      b: document.queryCommandState('bold'), i: document.queryCommandState('italic'), u: document.queryCommandState('underline'),
+      c: rteNormColor(col || cs.color), f: rteFontKey(cs.fontFamily),
+      z: Math.round(parseFloat(cs.fontSize) * 13 / 14), defZ: Math.round(parseFloat(getComputedStyle(ed).fontSize) * 13 / 14),
+      al: al === 'center' ? 'justifyCenter' : al === 'right' || al === 'end' ? 'justifyRight' : al === 'justify' ? 'justifyFull' : 'justifyLeft'
+    };
+    return true;
+  };
+  const setOn = on=>{ btn.classList.toggle('on', on); btn.style.background = on ? '#cfe0f7' : ''; ed.style.cursor = on ? 'copy' : ''; if(!on){ fmt = null; sticky = false; } };
+  const apply = ()=>{
+    if(!fmt || !selInside()) return;
+    const sel = window.getSelection(); if(sel.isCollapsed) return;
+    try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
+    ['bold','italic','underline'].forEach((cmd, k)=>{ const want = [fmt.b, fmt.i, fmt.u][k]; if(document.queryCommandState(cmd) !== !!want) document.execCommand(cmd); });
+    document.execCommand('foreColor', false, fmt.c || '#141414');
+    document.execCommand('fontName', false, {courier:'Courier New', times:'Times New Roman'}[fmt.f] || 'Arial');
+    document.execCommand(fmt.al);
+    const z = fmt.z === fmt.defZ ? 13 : fmt.z;
+    try{ document.execCommand('styleWithCSS', false, false); }catch(e){}
+    document.execCommand('fontSize', false, '7');
+    const made = [];
+    ed.querySelectorAll('font[size="7"]').forEach(f=>{
+      const sp = document.createElement('span'); sp.style.fontSize = (z * 14 / 13).toFixed(1) + 'px';
+      while(f.firstChild) sp.appendChild(f.firstChild);
+      f.replaceWith(sp);
+      sp.querySelectorAll('[style*="font-size"]').forEach(x=>{ x.style.fontSize = ''; });
+      made.push(sp);
+    });
+    if(made.length){ const r = document.createRange(); r.setStartBefore(made[0]); r.setEndAfter(made[made.length-1]); sel.removeAllRanges(); sel.addRange(r); }
+    if(!sticky) setOn(false);
+  };
+  btn.addEventListener('mousedown', e=>e.preventDefault());
+  btn.addEventListener('click', ()=>{ if(fmt){ setOn(false); } else if(capture()){ setOn(true); } });
+  btn.addEventListener('dblclick', ()=>{ if(!fmt && !capture()) return; setOn(true); sticky = true; });
+  const later = ()=> setTimeout(apply, 30);
+  ed.addEventListener('mouseup', later); ed.addEventListener('touchend', later); ed.addEventListener('keyup', e=>{ if(e.shiftKey || e.key==='Shift') later(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && fmt) setOn(false); });
+}
+
 // Colar mantendo a formatação (negrito, itálico, sublinhado, cor, fonte, tamanho, listas e quebras de linha)
 // do que foi copiado — de outra caixa de texto do app, do Word, de uma página da internet etc.
 // Só as formatações que o PDF suporta são mantidas; o resto vira texto simples.
@@ -827,7 +895,7 @@ function enableRichPaste(ed){
   });
 }
 function richToHtml(runs){
-  return runs.map(r=>{
+  const span = r=>{
     let css = '';
     if(r.b) css += 'font-weight:bold;';
     if(r.i) css += 'font-style:italic;';
@@ -835,9 +903,27 @@ function richToHtml(runs){
     if(r.c) css += 'color:' + r.c + ';';
     if(r.z) css += 'font-size:' + (r.z * 14 / 13).toFixed(1) + 'px;';
     if(r.f) css += 'font-family:' + ({helvetica:'Arial,Helvetica,sans-serif', times:"'Times New Roman',Times,serif", courier:"'Courier New',Courier,monospace"}[r.f]||'inherit') + ';';
-    const h = escapeHtml(r.t).replace(/\n/g,'<br>');
+    const h = escapeHtml(r.t);
     return css ? `<span style="${css}">${h}</span>` : h;
-  }).join('');
+  };
+  // separa em parágrafos (cada \n começa um novo); o alinhamento vale para o parágrafo todo
+  const paras = [{a:'', h:''}];
+  runs.forEach(r=>{
+    String(r.t).split('\n').forEach((part, idx)=>{
+      if(idx > 0) paras.push({a:'', h:''});
+      const P = paras[paras.length-1];
+      if(r.a && !P.a) P.a = r.a;
+      if(part) P.h += span(Object.assign({}, r, {t:part}));
+    });
+  });
+  const AL = {c:'center', r:'right', j:'justify'};
+  let out = '';
+  paras.forEach((P, i)=>{
+    const last = i === paras.length - 1;
+    if(P.a && AL[P.a]) out += `<div style="text-align:${AL[P.a]};">${P.h || '<br>'}</div>`;
+    else out += P.h + (last ? '' : '<br>');
+  });
+  return out;
 }
 function richParse(s){
   if(!s) return null;
@@ -864,13 +950,14 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
   const lines = [];
   paras.forEach(p=>{
     let line = [], w = 0, ln = 0, ind = 0;
+    const pal = (p.find(r=>r.a) || {}).a || '';
     if(p.length){
       const m = /^(\u2022|\d+\.)\s/.exec(p[0].t);
       if(m) ind = measure(m[0], p[0]);
     }
     const flush = ()=>{
       while(line.length && /^\s+$/.test(line[line.length-1].t)) line.pop();
-      line.ind = ln > 0 ? ind : 0; ln++;
+      line.ind = ln > 0 ? ind : 0; ln++; line.al = pal;
       lines.push(line); line = []; w = ind; 
     };
     p.forEach(r=>{
@@ -892,6 +979,7 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
       });
     });
     flush();
+    if(lines.length) lines[lines.length-1].last = true;
   });
   const savedDraw = doc.getDrawColor ? doc.getDrawColor() : null;
   const savedLW = doc.getLineWidth ? doc.getLineWidth() : null;
@@ -900,10 +988,19 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
     const extra = (maxSz - size) * lineH / size;
     if(onNewPage && (y + extra) > bottom){ y = onNewPage(); }
     y += extra;
-    let cx = x + (line.ind || 0), i = 0;
+    let cx = x + (line.ind || 0), i = 0, gap = 0, justify = false;
+    const lw = line.reduce((m, r)=> m + r.w, 0);
+    const room = maxW - (line.ind || 0) - lw;
+    if(line.al === 'c' && room > 0) cx += room / 2;
+    else if(line.al === 'r' && room > 0) cx += room;
+    else if(line.al === 'j' && !line.last && room > 0){
+      const nsp = line.filter(r=>/^\s+$/.test(r.t)).length;
+      if(nsp){ gap = room / nsp; justify = true; }
+    }
     while(i < line.length){
       let seg = line[i], j = i + 1, text = seg.t, wsum = seg.w;
-      while(j < line.length && key(line[j]) === key(seg)){ text += line[j].t; wsum += line[j].w; j++; }
+      if(justify){ if(/^\s+$/.test(seg.t)) wsum += gap; }
+      else while(j < line.length && key(line[j]) === key(seg)){ text += line[j].t; wsum += line[j].w; j++; }
       const rgb = hex2rgb(seg.c || RTE_DEFAULT_COLOR);
       doc.setFont(famOf(seg), styleOf(seg)); doc.setFontSize(szOf(seg));
       doc.setTextColor(rgb[0], rgb[1], rgb[2]);
@@ -1580,7 +1677,6 @@ function renderAccessRequest(){
     <main>
       <div class="card">
         <h2>Solicitar acesso</h2>
-        <div class="hint" style="margin-bottom:10px;">Esse app é de uso restrito à equipe. Informe seu nome para pedir acesso.</div>
         <label>Seu nome</label>
         <input type="text" id="f-request-name" placeholder="Ex: João Silva">
         <div class="btn-row">
@@ -1807,6 +1903,11 @@ function openSideEditor(key){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
+          <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
+          <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
+          <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
+          <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button>
+          <button type="button" id="se-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="se-font" title="Fonte"><option value="">Fonte</option><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
           <select id="se-size" title="Tamanho"><option value="">Tamanho</option>${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}</select>
           <button type="button" class="sw" data-color="#141414" style="background:#141414" title="Preto"></button>
@@ -1816,9 +1917,8 @@ function openSideEditor(key){
           <input type="color" id="se-color" value="#141414" title="Outra cor">
         </div>
         <div id="se-ed" contenteditable="true"></div>
-        <div class="se-hint">O texto vale para a página inteira (todas as fotos até “nova página”). Se não couber na caixa, continua numa página seguinte no PDF. Use o 👁 da tarefa para ver como fica.</div>
       </div>
-      <div class="se-hint" id="se-offmsg" style="display:none;">Caixa desligada: a página fica só com as fotos.</div>
+      <div id="se-offmsg" style="display:none;"></div>
       <div class="btn-row"><button class="btn btn-primary" id="se-save">Salvar</button><button class="btn btn-ghost" id="se-cancel">Cancelar</button></div>
     </div>`;
   document.body.appendChild(ov);
@@ -1847,6 +1947,7 @@ function openSideEditor(key){
   const restoreSel = ()=>{ ed.focus(); if(savedRange){ const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
   const fmt = (cmd, val)=>{ restoreSel(); try{ document.execCommand('styleWithCSS', false, true); }catch(e){} document.execCommand(cmd, false, val); };
   enableRichPaste(ed);
+  enableFormatPainter(ed, ov.querySelector('#se-paint'));
   ov.querySelectorAll('#se-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{ if(b.dataset.cmd) fmt(b.dataset.cmd); else if(b.dataset.color) fmt('foreColor', b.dataset.color); };
@@ -2001,7 +2102,6 @@ function buildReportListHtml(reports){
 function targetPickerHtml(){
   return `<label>Relatório de destino</label>
     <input type="hidden" id="f-target-report" value="">
-    <div class="hint">Navegue pelas pastas: turma, mês e setor.</div>
     <div id="tp-box"></div>`;
 }
 function bindTargetPicker(container, others){
@@ -2207,7 +2307,6 @@ function renderHeaderForm(mode){
       <div class="card">
         <label>Título do relatório (capa)</label>
         <input type="text" id="f-titulo" placeholder="Ex: Relatório Fotográfico" value="${escapeHtml(h.tituloRelatorio !== undefined ? h.tituloRelatorio : 'Relatório Fotográfico')}">
-        <div class="hint">Esse texto aparece na primeira página do PDF. Pode apagar ou trocar como quiser.</div>
         <label>Embarcação</label>
         <input type="text" id="f-embarcacao" placeholder="Ex: Bram Power" value="${escapeHtml(h.embarcacao||'')}">
         <label>Turma</label>
@@ -2224,13 +2323,11 @@ function renderHeaderForm(mode){
         <input type="text" id="f-periodo" placeholder="Ex: 04/09/24 a 11/09/24" value="${escapeHtml(h.periodo||'')}">
         <label>Colaboradores</label>
         <input type="text" id="f-colaboradores" placeholder="Ex: João Silva, Maria Souza, Pedro Lima" value="${escapeHtml(h.colaboradores||'')}">
-        <div class="hint">Separe os nomes por vírgula.</div>
 
         <label>Fotos por página no PDF</label>
         <div class="phase-choice" id="ppp-choice">
           ${[1,2,3,4].map(n=>`<button type="button" class="phase-btn${(h.photosPerSlide||2)===n?' active-Durante':''}" data-ppp="${n}">${n}</button>`).join('')}
         </div>
-        <div class="hint">Quantas fotos aparecem juntas em cada página do relatório (máximo 4).</div>
 
         <div class="btn-row">
           <button class="btn btn-primary" id="btn-save-header">${isEdit ? 'Salvar alterações' : 'Criar relatório'}</button>
@@ -2396,6 +2493,11 @@ function renderAddTextPage(){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
+          <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
+          <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
+          <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
+          <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button>
+          <button type="button" id="rte-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="rte-font" title="Fonte">
             <option value="">Fonte</option>
             <option value="Arial">Arial</option>
@@ -2443,6 +2545,7 @@ function renderAddTextPage(){
     document.execCommand(cmd, false, val);
   };
   enableRichPaste(ed);
+  enableFormatPainter(ed, document.getElementById('rte-paint'));
   document.querySelectorAll('#rte-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{
@@ -2844,7 +2947,6 @@ function renderAdd(){
         <datalist id="task-suggestions">
           ${existingTasks.map(t=>`<option value="${escapeHtml(t)}">`).join('')}
         </datalist>
-        <div class="hint">Todas as fotos abaixo serão salvas nesta mesma tarefa.</div>
 
         <label style="margin-top:16px;">Fotos</label>
         <div id="sel-bar"></div>
@@ -3106,7 +3208,6 @@ function renderEditEntry(){
         <datalist id="task-suggestions">
           ${existingTasks.map(t=>`<option value="${escapeHtml(t)}">`).join('')}
         </datalist>
-        <div class="hint">Digite o nome exato de uma tarefa já existente pra mover esta foto pra ela.</div>
 
         <label>Fase da atividade</label>
         <div class="phase-choice" id="phase-choice">
@@ -3177,13 +3278,11 @@ function renderEditEntry(){
       ${targetPickerHtml()}
       <label>Tarefa no relatório de destino</label>
       <input type="text" id="f-target-task" value="${escapeHtml(entry.task)}">
-      <div class="hint">Se já existir uma tarefa com esse nome no outro relatório, a foto entra no mesmo grupo.</div>
       <label>Ação</label>
       <div class="phase-choice" id="action-choice">
         <button type="button" class="phase-btn active-Durante" data-action="move">Mover</button>
         <button type="button" class="phase-btn" data-action="copy">Copiar</button>
       </div>
-      <div class="hint">"Mover" tira a foto daqui. "Copiar" mantém aqui e também coloca no outro relatório.</div>
       <div class="btn-row">
         <button class="btn btn-danger-ghost" id="btn-move-report">Mover foto para este relatório</button>
       </div>
@@ -3262,13 +3361,11 @@ function renderMoveTaskReport(){
       ${targetPickerHtml()}
       <label>Tarefa no relatório de destino</label>
       <input type="text" id="f-target-task" value="${escapeHtml(task)}">
-      <div class="hint">Se já existir uma tarefa com esse nome no outro relatório, as fotos entram no mesmo grupo.</div>
       <label>Ação</label>
       <div class="phase-choice" id="action-choice">
         <button type="button" class="phase-btn active-Durante" data-action="move">Mover</button>
         <button type="button" class="phase-btn" data-action="copy">Copiar</button>
       </div>
-      <div class="hint">"Mover" tira as fotos daqui. "Copiar" mantém aqui e também coloca no outro relatório.</div>
       <div class="btn-row">
         <button class="btn btn-danger-ghost" id="btn-move-report">Mover ${taskEntries.length} foto${taskEntries.length!==1?'s':''} para este relatório</button>
       </div>
