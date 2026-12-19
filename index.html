@@ -219,6 +219,13 @@
   .phase-btn.active-Outro{background:#E8DAEF;border-color:#8e44ad;color:#6C3483;}
 
   .hint{font-size:11.5px;color:var(--muted);margin-top:4px;}
+  .al-wrap{position:relative;display:inline-block;}
+  .al-wrap .al-main{display:inline-flex !important;align-items:center;gap:3px;padding:0 6px !important;min-width:48px !important;}
+  .al-wrap .al-arrow{font-size:11px;line-height:1;}
+  .al-wrap .al-menu{display:none;position:absolute;top:100%;left:0;margin-top:3px;background:#fff;border:1px solid #c5d0e0;border-radius:8px;padding:4px;gap:4px;z-index:300;box-shadow:0 6px 18px rgba(0,0,0,.18);}
+  .al-wrap.open .al-menu{display:flex;}
+  .al-wrap .al-menu button{height:34px;min-width:38px;border:1px solid #c5d0e0;background:#fff;border-radius:6px;cursor:pointer;}
+  .al-wrap .al-menu button:hover{background:#eaf1fb;}
   .toast{
     position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
     background:var(--navy);color:#fff;padding:10px 18px;border-radius:30px;
@@ -808,6 +815,25 @@ const RTE_ALIGN_ICON = (()=>{
   };
 })();
 const RTE_PAINT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v6H11v3"/><rect x="9" y="15" width="4" height="6" rx="1"/></svg>';
+
+// Botão único de alinhamento com menu (esquerda, centro, direita, justificar); o ícone mostra o alinhamento atual
+function enableAlignMenu(ed, wrap){
+  if(!wrap) return;
+  const main = wrap.querySelector('.al-main');
+  const icon = ()=>{
+    const sel = window.getSelection(); if(!sel.rangeCount || !ed.contains(sel.anchorNode)) return;
+    let el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+    while(el && el !== ed && !/^(DIV|P|LI)$/.test(el.tagName)) el = el.parentElement;
+    const a = getComputedStyle(el || ed).textAlign;
+    const k = a === 'center' ? 'c' : (a === 'right' || a === 'end') ? 'r' : a === 'justify' ? 'j' : 'l';
+    main.innerHTML = RTE_ALIGN_ICON[k] + '<span class="al-arrow">&#9662;</span>';
+  };
+  wrap.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown', e=>e.preventDefault()));
+  main.addEventListener('click', e=>{ e.stopPropagation(); wrap.classList.toggle('open'); });
+  wrap.querySelectorAll('.al-menu button').forEach(b=>b.addEventListener('click', ()=>{ wrap.classList.remove('open'); setTimeout(icon, 20); }));
+  document.addEventListener('click', e=>{ if(!wrap.contains(e.target)) wrap.classList.remove('open'); });
+  ['mouseup','keyup','touchend'].forEach(ev=>ed.addEventListener(ev, ()=>setTimeout(icon, 10)));
+}
 
 // Pincel de formatação (como no Word): copia a formatação onde está o cursor/seleção e aplica no próximo trecho selecionado.
 function enableFormatPainter(ed, btn){
@@ -1903,10 +1929,11 @@ function openSideEditor(key){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
-          <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
-          <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
-          <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
-          <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button>
+          <span class="al-wrap"><button type="button" class="al-main" title="Alinhamento">${RTE_ALIGN_ICON.l}<span class="al-arrow">&#9662;</span></button><span class="al-menu">
+            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
+            <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
+            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
+            <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
           <button type="button" id="se-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="se-font" title="Fonte"><option value="">Fonte</option><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
           <select id="se-size" title="Tamanho"><option value="">Tamanho</option>${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}</select>
@@ -1948,6 +1975,7 @@ function openSideEditor(key){
   const fmt = (cmd, val)=>{ restoreSel(); try{ document.execCommand('styleWithCSS', false, true); }catch(e){} document.execCommand(cmd, false, val); };
   enableRichPaste(ed);
   enableFormatPainter(ed, ov.querySelector('#se-paint'));
+  enableAlignMenu(ed, ov.querySelector('#se-bar .al-wrap'));
   ov.querySelectorAll('#se-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{ if(b.dataset.cmd) fmt(b.dataset.cmd); else if(b.dataset.color) fmt('foreColor', b.dataset.color); };
@@ -2493,10 +2521,11 @@ function renderAddTextPage(){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
-          <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
-          <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
-          <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
-          <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button>
+          <span class="al-wrap"><button type="button" class="al-main" title="Alinhamento">${RTE_ALIGN_ICON.l}<span class="al-arrow">&#9662;</span></button><span class="al-menu">
+            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
+            <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
+            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
+            <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
           <button type="button" id="rte-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="rte-font" title="Fonte">
             <option value="">Fonte</option>
@@ -2546,6 +2575,7 @@ function renderAddTextPage(){
   };
   enableRichPaste(ed);
   enableFormatPainter(ed, document.getElementById('rte-paint'));
+  enableAlignMenu(ed, document.querySelector('#rte-bar .al-wrap'));
   document.querySelectorAll('#rte-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{
