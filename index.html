@@ -219,8 +219,31 @@
   .phase-btn.active-Outro{background:#E8DAEF;border-color:#8e44ad;color:#6C3483;}
 
   .hint{font-size:11.5px;color:var(--muted);margin-top:4px;}
-  .al-wrap{position:relative;display:inline-block;}
-  .al-wrap .al-main{display:inline-flex !important;align-items:center;gap:3px;padding:0 6px !important;min-width:48px !important;}
+  .al-wrap{position:relative;display:inline-block;flex:0 1 auto;min-width:0;}
+  .al-wrap .al-menu.col{flex-direction:column;align-items:stretch;}
+  .al-wrap .al-menu.col button{height:34px;padding:0 12px;text-align:left;font-size:14px;white-space:nowrap;}
+  .al-wrap .al-menu.rt{left:auto;right:0;}
+  .al-wrap.open .al-menu.grid{display:grid;grid-template-columns:repeat(6,36px);}
+  .al-wrap .al-menu.grid button{min-width:0;padding:0;font-size:17px;}
+  .al-wrap .al-menu .sw,.al-wrap .al-menu .rte-sw{width:24px !important;min-width:24px !important;height:24px !important;}
+  .rte-bar,#side-editor .se-bar{flex-wrap:nowrap !important;gap:3px !important;}
+  .rte-bar > button,#side-editor .se-bar > button,.rte-bar .al-main,#side-editor .se-bar .al-main{min-width:0 !important;flex:0 1 auto;padding:0 5px !important;}
+  .rte-bar select,#side-editor .se-bar select{min-width:0 !important;padding:0 2px !important;font-size:13px !important;flex:0 1 auto;}
+  #rte-font,#se-font{width:88px !important;} #rte-size,#se-size{width:46px !important;}
+  @media (max-width:560px){
+    .rte-bar,#side-editor .se-bar{gap:2px !important;}
+    .rte-bar > button,#side-editor .se-bar > button,.rte-bar .al-main,#side-editor .se-bar .al-main{padding:0 2px !important;flex:1 1 0 !important;height:32px !important;}
+    .rte-bar .al-wrap,#side-editor .se-bar .al-wrap{flex:1 1 0 !important;}
+    .rte-bar .al-main,#side-editor .se-bar .al-main{width:100%;justify-content:center;}
+    .al-wrap .al-arrow{display:none !important;}
+    .rte-bar .al-main,#side-editor .se-bar .al-main{padding:0 !important;}
+    .rte-bar svg,#side-editor .se-bar svg{width:14px !important;height:14px !important;}
+    .rte-bar .al-main span,#side-editor .se-bar .al-main span{font-size:12px !important;}
+    .rte-bar > button,#side-editor .se-bar > button{padding:0 !important;font-size:13px !important;}
+    #rte-font,#se-font{width:auto !important;flex:2.4 1 0 !important;height:32px !important;} #rte-size,#se-size{width:auto !important;flex:1.5 1 0 !important;height:32px !important;}
+    .al-wrap.open .al-menu.grid{grid-template-columns:repeat(6,32px);}
+  }
+  .al-wrap .al-main{display:inline-flex !important;align-items:center;gap:3px;padding:0 6px !important;min-width:0 !important;}
   .al-wrap .al-arrow{font-size:11px;line-height:1;}
   .al-wrap .al-menu{display:none;position:absolute;top:100%;left:0;margin-top:3px;background:#fff;border:1px solid #c5d0e0;border-radius:8px;padding:4px;gap:4px;z-index:300;box-shadow:0 6px 18px rgba(0,0,0,.18);}
   .al-wrap.open .al-menu{display:flex;}
@@ -815,6 +838,79 @@ const RTE_ALIGN_ICON = (()=>{
   };
 })();
 const RTE_PAINT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v6H11v3"/><rect x="9" y="15" width="4" height="6" rx="1"/></svg>';
+
+// Menus suspensos genéricos da barra (caixa alta/baixa, símbolos, cor)
+function enableDropdown(wrap){
+  const main = wrap.querySelector('.al-main');
+  wrap.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown', e=>e.preventDefault()));
+  main.addEventListener('click', e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.al-wrap.open').forEach(w=>{ if(w!==wrap) w.classList.remove('open'); });
+    wrap.classList.toggle('open');
+  });
+  wrap.querySelectorAll('.al-menu button').forEach(b=>b.addEventListener('click', ()=>{ if(!b.hasAttribute('data-color')) wrap.classList.remove('open'); }));
+  document.addEventListener('click', e=>{ if(!wrap.contains(e.target)) wrap.classList.remove('open'); });
+}
+// MAIÚSCULAS / Primeira Letra Maiúscula / minúsculas no trecho selecionado (mantém a formatação)
+function rteChangeCase(ed, mode){
+  const sel = window.getSelection();
+  if(!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)){ showToast('Selecione o texto primeiro.'); return; }
+  const r = sel.getRangeAt(0);
+  const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
+  const up = c=>{ const u = c.toLocaleUpperCase('pt-BR'); return u.length === c.length ? u : c; };
+  const lo = c=>{ const u = c.toLocaleLowerCase('pt-BR'); return u.length === c.length ? u : c; };
+  const wordCh = /[\p{L}\p{N}'’]/u;
+  let prevWord = false;
+  const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+  let n; const nodes = [];
+  while((n = w.nextNode())){ if(r.intersectsNode(n)) nodes.push(n); }
+  nodes.forEach(node=>{
+    const d = node.data;
+    const from = node === sc ? so : 0, to = node === ec ? eo : d.length;
+    if(to <= from) return;
+    let out = '';
+    for(const ch of d.slice(from, to)){
+      if(mode === 'upper') out += up(ch);
+      else if(mode === 'lower') out += lo(ch);
+      else out += prevWord ? lo(ch) : up(ch);
+      prevWord = wordCh.test(ch);
+    }
+    if(out.length === to - from) node.data = d.slice(0, from) + out + d.slice(to);
+  });
+  const nr = document.createRange(); nr.setStart(sc, so); nr.setEnd(ec, eo);
+  sel.removeAllRanges(); sel.addRange(nr);
+}
+// Mostra no seletor o nome da fonte e o tamanho do trecho onde está o cursor
+function enableToolbarState(ed, fontSel, sizeSel){
+  const FONTS = {helvetica:'Arial', times:'Times New Roman', courier:'Courier New'};
+  const sync = ()=>{
+    const sel = window.getSelection();
+    let el = ed;
+    if(sel.rangeCount && ed.contains(sel.anchorNode)) el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+    const cs = getComputedStyle(el);
+    if(fontSel) fontSel.value = FONTS[rteFontKey(cs.fontFamily) || 'helvetica'];
+    if(sizeSel){
+      const edPx = parseFloat(getComputedStyle(ed).fontSize), px = parseFloat(cs.fontSize);
+      const z = Math.abs(px - edPx) < 0.6 ? 13 : Math.round(px * 13 / 14);
+      if(![...sizeSel.options].some(o=>+o.value === z)){
+        const o = document.createElement('option'); o.value = z; o.textContent = z;
+        const after = [...sizeSel.options].find(x=>+x.value > z);
+        sizeSel.insertBefore(o, after || null);
+      }
+      sizeSel.value = String(z);
+    }
+  };
+  ed._sync = sync;
+  document.addEventListener('selectionchange', ()=>{ const sel = window.getSelection(); if(sel.rangeCount && ed.contains(sel.anchorNode)) sync(); });
+  ed.addEventListener('input', sync);
+  sync();
+}
+function enableTextTools(ed, bar, fontSel, sizeSel){
+  bar.querySelectorAll('.al-wrap.dd').forEach(enableDropdown);
+  bar.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click', ()=>rteChangeCase(ed, b.dataset.case)));
+  bar.querySelectorAll('[data-sym]').forEach(b=>b.addEventListener('click', ()=>{ ed.focus(); document.execCommand('insertText', false, b.dataset.sym); }));
+  enableToolbarState(ed, fontSel, sizeSel);
+}
 
 // Botão único de alinhamento com menu (esquerda, centro, direita, justificar); o ícone mostra o alinhamento atual
 function enableAlignMenu(ed, wrap){
@@ -1934,14 +2030,20 @@ function openSideEditor(key){
             <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
             <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
             <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Maiúsculas e minúsculas"><span style="font-size:14px;font-weight:bold;">Aa</span><span class="al-arrow">&#9662;</span></button><span class="al-menu col">
+            <button type="button" data-case="upper">MAIÚSCULAS</button>
+            <button type="button" data-case="title">Primeira Letra Maiúscula</button>
+            <button type="button" data-case="lower">minúsculas</button></span></span>
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Símbolos"><span style="font-size:16px;font-weight:bold;">Ω</span><span class="al-arrow">&#9662;</span></button><span class="al-menu grid rt"><button type="button" data-sym="°">°</button><button type="button" data-sym="±">±</button><button type="button" data-sym="×">×</button><button type="button" data-sym="÷">÷</button><button type="button" data-sym="²">²</button><button type="button" data-sym="³">³</button><button type="button" data-sym="µ">µ</button><button type="button" data-sym="½">½</button><button type="button" data-sym="¼">¼</button><button type="button" data-sym="¾">¾</button><button type="button" data-sym="•">•</button><button type="button" data-sym="–">–</button><button type="button" data-sym="—">—</button><button type="button" data-sym="…">…</button><button type="button" data-sym="©">©</button><button type="button" data-sym="®">®</button><button type="button" data-sym="™">™</button><button type="button" data-sym="§">§</button><button type="button" data-sym="¶">¶</button><button type="button" data-sym="€">€</button><button type="button" data-sym="£">£</button><button type="button" data-sym="¥">¥</button><button type="button" data-sym="«">«</button><button type="button" data-sym="»">»</button></span></span>
           <button type="button" id="se-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
-          <select id="se-font" title="Fonte"><option value="">Fonte</option><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
-          <select id="se-size" title="Tamanho"><option value="">Tamanho</option>${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}</select>
-          <button type="button" class="sw" data-color="#141414" style="background:#141414" title="Preto"></button>
-          <button type="button" class="sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
-          <button type="button" class="sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
-          <button type="button" class="sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
-          <input type="color" id="se-color" value="#141414" title="Outra cor">
+          <select id="se-font" title="Fonte"><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
+          <select id="se-size" title="Tamanho">${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Cor do texto"><span style="font-weight:bold;font-size:15px;border-bottom:4px solid #c62828;line-height:15px;">A</span></button><span class="al-menu rt" style="gap:6px;align-items:center;padding:6px 8px;">
+            <button type="button" class="sw" data-color="#141414" style="background:#141414" title="Preto"></button>
+            <button type="button" class="sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
+            <button type="button" class="sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
+            <button type="button" class="sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
+            <input type="color" id="se-color" value="#141414" title="Outra cor"></span></span>
         </div>
         <div id="se-ed" contenteditable="true"></div>
       </div>
@@ -1976,14 +2078,16 @@ function openSideEditor(key){
   enableRichPaste(ed);
   enableFormatPainter(ed, ov.querySelector('#se-paint'));
   enableAlignMenu(ed, ov.querySelector('#se-bar .al-wrap'));
+  enableTextTools(ed, ov.querySelector('#se-bar'), ov.querySelector('#se-font'), ov.querySelector('#se-size'));
   ov.querySelectorAll('#se-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{ if(b.dataset.cmd) fmt(b.dataset.cmd); else if(b.dataset.color) fmt('foreColor', b.dataset.color); };
   });
-  ov.querySelector('#se-font').onchange = function(){ if(this.value) fmt('fontName', this.value); this.value = ''; };
+  ov.querySelector('#se-font').onchange = function(){ if(this.value) fmt('fontName', this.value); setTimeout(()=>ed._sync && ed._sync(), 30); };
   ov.querySelector('#se-color').oninput = function(){ fmt('foreColor', this.value); };
   ov.querySelector('#se-size').onchange = function(){
-    const z = +this.value; this.value = ''; if(!z) return;
+    const z = +this.value; if(!z) return;
+    setTimeout(()=>ed._sync && ed._sync(), 60);
     restoreSel();
     const sel = window.getSelection();
     if(!sel.rangeCount || sel.isCollapsed){ showToast('Selecione o trecho para mudar o tamanho.'); return; }
@@ -2526,22 +2630,28 @@ function renderAddTextPage(){
             <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
             <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
             <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Maiúsculas e minúsculas"><span style="font-size:14px;font-weight:bold;">Aa</span><span class="al-arrow">&#9662;</span></button><span class="al-menu col">
+            <button type="button" data-case="upper">MAIÚSCULAS</button>
+            <button type="button" data-case="title">Primeira Letra Maiúscula</button>
+            <button type="button" data-case="lower">minúsculas</button></span></span>
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Símbolos"><span style="font-size:16px;font-weight:bold;">Ω</span><span class="al-arrow">&#9662;</span></button><span class="al-menu grid rt"><button type="button" data-sym="°">°</button><button type="button" data-sym="±">±</button><button type="button" data-sym="×">×</button><button type="button" data-sym="÷">÷</button><button type="button" data-sym="²">²</button><button type="button" data-sym="³">³</button><button type="button" data-sym="µ">µ</button><button type="button" data-sym="½">½</button><button type="button" data-sym="¼">¼</button><button type="button" data-sym="¾">¾</button><button type="button" data-sym="•">•</button><button type="button" data-sym="–">–</button><button type="button" data-sym="—">—</button><button type="button" data-sym="…">…</button><button type="button" data-sym="©">©</button><button type="button" data-sym="®">®</button><button type="button" data-sym="™">™</button><button type="button" data-sym="§">§</button><button type="button" data-sym="¶">¶</button><button type="button" data-sym="€">€</button><button type="button" data-sym="£">£</button><button type="button" data-sym="¥">¥</button><button type="button" data-sym="«">«</button><button type="button" data-sym="»">»</button></span></span>
           <button type="button" id="rte-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="rte-font" title="Fonte">
-            <option value="">Fonte</option>
+            
             <option value="Arial">Arial</option>
             <option value="Times New Roman">Times New Roman</option>
             <option value="Courier New">Courier New</option>
           </select>
           <select id="rte-size" title="Tamanho">
-            <option value="">Tamanho</option>
-            ${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}
+            
+            ${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}</option>`).join('')}
           </select>
-          <button type="button" class="rte-sw" data-color="#141414" style="background:#141414" title="Preto"></button>
-          <button type="button" class="rte-sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
-          <button type="button" class="rte-sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
-          <button type="button" class="rte-sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
-          <input type="color" id="rte-color" value="#141414" title="Outra cor">
+          <span class="al-wrap dd"><button type="button" class="al-main" title="Cor do texto"><span style="font-weight:bold;font-size:15px;border-bottom:4px solid #c62828;line-height:15px;">A</span></button><span class="al-menu rt" style="gap:6px;align-items:center;padding:6px 8px;">
+            <button type="button" class="rte-sw" data-color="#141414" style="background:#141414" title="Preto"></button>
+            <button type="button" class="rte-sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
+            <button type="button" class="rte-sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
+            <button type="button" class="rte-sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
+            <input type="color" id="rte-color" value="#141414" title="Outra cor"></span></span>
         </div>
         <div id="f-page-body" contenteditable="true" data-ph="Escreva o que quiser aqui..."></div>
         <div class="btn-row">
@@ -2576,6 +2686,7 @@ function renderAddTextPage(){
   enableRichPaste(ed);
   enableFormatPainter(ed, document.getElementById('rte-paint'));
   enableAlignMenu(ed, document.querySelector('#rte-bar .al-wrap'));
+  enableTextTools(ed, document.getElementById('rte-bar'), document.getElementById('rte-font'), document.getElementById('rte-size'));
   document.querySelectorAll('#rte-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{
@@ -2585,11 +2696,12 @@ function renderAddTextPage(){
   });
   document.getElementById('rte-font').onchange = function(){
     if(this.value) fmt('fontName', this.value);
-    this.value = '';
+    setTimeout(()=>ed._sync && ed._sync(), 30);
   };
   document.getElementById('rte-size').onchange = function(){
-    const z = +this.value; this.value = '';
+    const z = +this.value;
     if(!z) return;
+    setTimeout(()=>ed._sync && ed._sync(), 60);
     restoreSel();
     const sel = window.getSelection();
     if(!sel.rangeCount || sel.isCollapsed){ showToast('Selecione o trecho para mudar o tamanho.'); return; }
