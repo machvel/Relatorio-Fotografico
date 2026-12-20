@@ -3191,8 +3191,17 @@ function renderAdd(){
         if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
       };
       // alvo = foto mais próxima do ponteiro; 'after' diz se solta depois (true) ou antes (false) dela
-      let dropAfter = false;
+      let dropAfter = false, dropSwap = false;
       const targetAt = (x, y)=>{
+        dropSwap = false;
+        // uma foto só solta EM CIMA de outra: as duas trocam de lugar
+        if(!group){
+          for(let j=0;j<cards.length;j++){
+            if(j===idx) continue;
+            const r = cards[j].getBoundingClientRect();
+            if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom){ dropSwap = true; return j; }
+          }
+        }
         const r0 = cards[0].getBoundingClientRect();
         const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
         let best = -1, bd = 1e9;
@@ -3211,7 +3220,9 @@ function renderAdd(){
           c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : '';
           c.style.boxShadow = '';
         });
-        if(t >= 0){
+        if(t >= 0 && dropSwap){
+          cards[t].style.outline = '3px solid var(--orange)';
+        } else if(t >= 0){
           const r0 = cards[0].getBoundingClientRect();
           const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
           const k = multiCol ? (dropAfter ? '8px 0' : '-8px 0') : (dropAfter ? '0 8px' : '0 -8px');
@@ -3225,7 +3236,10 @@ function renderAdd(){
         cards.forEach((c, j)=>{ c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''; });
         if(!was) return;
         const to = commit ? targetAt(x, y) : -1;
-        if(to >= 0){
+        if(to >= 0 && dropSwap){
+          // uma foto sobre outra: só trocam de posição
+          const a = state.pendingPhotos[idx]; state.pendingPhotos[idx] = state.pendingPhotos[to]; state.pendingPhotos[to] = a;
+        } else if(to >= 0){
           // solta ENTRE duas fotos: a foto (ou o grupo marcado) entra antes/depois da mais próxima
           const moved = group ? state.pendSel : new Set([state.pendingPhotos[idx]]);
           state.pendingPhotos = groupMoveOrder(state.pendingPhotos, moved, state.pendingPhotos[to], dropAfter);
