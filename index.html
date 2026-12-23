@@ -396,6 +396,29 @@ async function toggleEntryPageBreak(key){
   renderReportBody();
 }
 
+// Página com exatamente 3 fotos: 2 horizontais + 1 vertical → permite o formato 1 (horizontais à esquerda) ou 2 (horizontais à direita)
+function mix3Info(chunk){
+  if(!chunk || chunk.length !== 3) return null;
+  const H = chunk.filter(e=>!e.isTextPage && e.w >= e.h), V = chunk.filter(e=>!e.isTextPage && e.w < e.h);
+  return (H.length === 2 && V.length === 1) ? {H, V: V[0]} : null;
+}
+// Divide as fotos de uma tarefa em páginas (mesma regra do PDF)
+function chunkEntries(taskEntries, maxPer){
+  const chunks = []; let cur = [];
+  for(const e of taskEntries){
+    if(cur.length > 0 && (e.pageBreakBefore || cur.length >= maxPer)){ chunks.push(cur); cur = []; }
+    cur.push(e);
+  }
+  if(cur.length) chunks.push(cur);
+  return chunks;
+}
+async function setLayout3(key, mode){
+  const entry = state.currentEntries.find(e=>e.key===key); if(!entry) return;
+  const v = (entry.layout3|0) === mode ? 0 : mode;
+  entry.layout3 = v; renderReportBody();
+  try{ await updateEntry(state.currentReportId, key, {layout3: v}); }catch(err){ console.error(err); showToast('Erro ao salvar.'); }
+}
+
 // Nova ordem ao soltar itens ENTRE duas fotos: os itens entram (na ordem em que estavam) antes do alvo (after=false) ou depois dele (after=true).
 function groupMoveOrder(list, selSet, target, after){
   if(selSet.has(target)) return list.slice();
@@ -1586,7 +1609,22 @@ async function buildPDFDoc(reportId, opts){
         const labelFontSize = chunk.length<=2 ? 12 : 10.5;
         const lineH = chunk.length<=2 ? 14 : 12;
         const labelPadW = chunk.length<=2 ? 24 : 18;
-        const maxLabelTextW = cellW - labelPadW - 4;
+        // células: padrão (grade) ou formato 1/2 para páginas com 2 horizontais + 1 vertical
+        const cells = chunk.map((_, idx)=>{
+          const col = idx % cols, row = Math.floor(idx / cols);
+          return {x: pX + col*(cellW+gap), y: pTop + row*(cellH+gap), w: cellW, h: cellH};
+        });
+        const mix = mix3Info(chunk), mode3 = mix ? (chunk[0].layout3|0) : 0;
+        if(mode3 === 1 || mode3 === 2){
+          const hw = (pW - gap) * 0.52, vw = pW - gap - hw, hh = (pH - gap) / 2;
+          const hx = mode3 === 1 ? pX : pX + vw + gap, vx = mode3 === 1 ? pX + hw + gap : pX;
+          let hi = 0;
+          chunk.forEach((e, idx)=>{
+            if(e === mix.V) cells[idx] = {x: vx, y: pTop, w: vw, h: pH};
+            else { cells[idx] = {x: hx, y: pTop + hi*(hh+gap), w: hw, h: hh}; hi++; }
+          });
+        }
+        const maxLabelTextW = Math.min(...cells.map(c=>c.w)) - labelPadW - 4;
 
         // Wrap every label first so all cells in this page reserve the same vertical space
         // for the tallest caption (keeps the grid aligned and never lets text spill into
@@ -1595,13 +1633,11 @@ async function buildPDFDoc(reportId, opts){
         const wrappedLabels = chunk.map(entry => doc.splitTextToSize(phaseLabel(entry), maxLabelTextW));
         const maxLines = Math.max(1, ...wrappedLabels.map(l => l.length));
         const labelH = maxLines*lineH + 10;
-        const maxImgH = cellH - labelH - labelGap;
 
         chunk.forEach((entry, idx)=>{
-          const col = idx % cols;
-          const row = Math.floor(idx / cols);
-          const cellX = pX + col*(cellW+gap);
-          const cellY = pTop + row*(cellH+gap);
+          const cell = cells[idx];
+          const cellX = cell.x, cellY = cell.y, cellW = cell.w, cellH = cell.h;
+          const maxImgH = cellH - labelH - labelGap;
           try{
             const ratio = Math.min(cellW/entry.w, maxImgH/entry.h);
             const iw = entry.w*ratio, ih = entry.h*ratio;
@@ -2840,6 +2876,10 @@ function renderReportBodyInner(){
       </div>`;
     }
 
+    const maxPer = Math.min(4, Math.max(1, (state.currentHeader && state.currentHeader.photosPerSlide) || 2));
+    const pageChunks = chunkEntries(taskEntries, maxPer);
+    const mixFirst = new Map();
+    pageChunks.forEach(ch=>{ if(mix3Info(ch)) mixFirst.set(ch[0].key, ch[0].layout3|0); });
     const rowsParts = taskEntries.map((entry, eIdx)=>{
       const isGroupStart = eIdx === 0 || !!entry.pageBreakBefore;
       const pageMode = entry.pageMode === 'text' ? 'text' : 'tags';
@@ -2854,8 +2894,10 @@ function renderReportBodyInner(){
           ${pageMode==='text' ? `<textarea class="page-text-input" data-key="${entry.key}" placeholder="Texto desta página (ex: medidas, observações)..." style="width:100%;box-sizing:border-box;min-height:44px;font-size:12.5px;padding:7px 9px;">${escapeHtml(entry.pageText||'')}</textarea>` : ''}
         </div>`;
       }
+      const l3 = mixFirst.has(entry.key) ? `<div class="l3-bar" style="display:flex;justify-content:flex-end;gap:6px;margin:4px 0;">${[1,2].map(n=>`<button type="button" class="l3-btn" data-key="${entry.key}" data-mode="${n}" style="width:32px;height:30px;border-radius:7px;border:1.5px solid ${mixFirst.get(entry.key)===n?'var(--orange)':'var(--border)'};background:${mixFirst.get(entry.key)===n?'var(--orange)':'#fff'};color:${mixFirst.get(entry.key)===n?'#fff':'var(--navy)'};font-weight:700;cursor:pointer;">${n}</button>`).join('')}</div>` : '';
       const row = `
       ${header}
+      ${l3}
       <div class="entry-row" data-key="${entry.key}">
         <button type="button" class="row-sel" data-key="${entry.key}" aria-label="Selecionar foto"></button>
         <button class="drag-handle">☰</button>
@@ -2975,6 +3017,7 @@ function renderReportBodyInner(){
     };
   });
 
+  main.querySelectorAll('.l3-btn').forEach(btn=>{ btn.onclick = e=>{ e.stopPropagation(); setLayout3(btn.dataset.key, Number(btn.dataset.mode)); }; });
   main.querySelectorAll('.page-break-toggle').forEach(btn=>{
     btn.onclick = async ()=>{
       const key = btn.getAttribute('data-key');
