@@ -180,19 +180,6 @@
   .phase-Outro{background:#E8DAEF;color:#6C3483;}
   .entry-row .er-meta{font-size:11px;color:var(--muted);margin-top:2px;}
   .entry-row .er-del{background:none;border:none;color:var(--danger);font-size:18px;padding:6px;cursor:pointer;flex:none;}
-  @media (hover:hover) and (pointer:fine){ .pick-btn,.row-sel{display:none !important} }
-  .pick-btn,.row-sel{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #9aa7bd;background:rgba(255,255,255,.92);color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin:0;}
-  .pick-btn.on,.row-sel.on{background:var(--blue);border-color:var(--blue);}
-  .pick-btn.on::after,.row-sel.on::after{content:'✓';}
-  .entry-row.picked{background:#eaf1ff;outline:2px solid var(--blue);border-radius:9px;}
-  .entry-row.drop-above{box-shadow:0 -4px 0 0 var(--orange);}
-  .entry-row.drop-below{box-shadow:0 4px 0 0 var(--orange);}
-  .group-badge{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.3);}
-  #row-sel-bar,#sel-bar{display:none;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;}
-  #row-sel-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:40;box-shadow:0 8px 22px rgba(0,0,0,.3);max-width:calc(100vw - 24px);}
-  #sel-bar{margin-bottom:10px;}
-  #row-sel-bar.show,#sel-bar.show{display:flex;}
-  #row-sel-bar button,#sel-bar button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;}
   .drag-handle{background:none;border:none;color:var(--muted);font-size:17px;padding:6px 8px;cursor:grab;touch-action:none;flex:none;}
   .dragging-item{opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.18);background:#fff;border-radius:9px;}
 
@@ -219,36 +206,6 @@
   .phase-btn.active-Outro{background:#E8DAEF;border-color:#8e44ad;color:#6C3483;}
 
   .hint{font-size:11.5px;color:var(--muted);margin-top:4px;}
-  .al-wrap{position:relative;display:inline-block;flex:0 1 auto;min-width:0;}
-  .al-wrap .al-menu.col{flex-direction:column;align-items:stretch;}
-  .al-wrap .al-menu.col button{height:34px;padding:0 12px;text-align:left;font-size:14px;white-space:nowrap;}
-  .al-wrap .al-menu.rt{left:auto;right:0;}
-  .al-wrap.open .al-menu.grid{display:grid;grid-template-columns:repeat(6,36px);}
-  .al-wrap .al-menu.grid button{min-width:0;padding:0;font-size:17px;}
-  .al-wrap .al-menu .sw,.al-wrap .al-menu .rte-sw{width:24px !important;min-width:24px !important;height:24px !important;}
-  .rte-bar,#side-editor .se-bar{flex-wrap:nowrap !important;gap:3px !important;}
-  .rte-bar > button,#side-editor .se-bar > button,.rte-bar .al-main,#side-editor .se-bar .al-main{min-width:0 !important;flex:0 1 auto;padding:0 5px !important;}
-  .rte-bar select,#side-editor .se-bar select{min-width:0 !important;padding:0 2px !important;font-size:13px !important;flex:0 1 auto;}
-  #rte-font,#se-font{width:88px !important;} #rte-size,#se-size{width:46px !important;}
-  @media (max-width:560px){
-    .rte-bar,#side-editor .se-bar{gap:2px !important;}
-    .rte-bar > button,#side-editor .se-bar > button,.rte-bar .al-main,#side-editor .se-bar .al-main{padding:0 2px !important;flex:1 1 0 !important;height:32px !important;}
-    .rte-bar .al-wrap,#side-editor .se-bar .al-wrap{flex:1 1 0 !important;}
-    .rte-bar .al-main,#side-editor .se-bar .al-main{width:100%;justify-content:center;}
-    .al-wrap .al-arrow{display:none !important;}
-    .rte-bar .al-main,#side-editor .se-bar .al-main{padding:0 !important;}
-    .rte-bar svg,#side-editor .se-bar svg{width:14px !important;height:14px !important;}
-    .rte-bar .al-main span,#side-editor .se-bar .al-main span{font-size:12px !important;}
-    .rte-bar > button,#side-editor .se-bar > button{padding:0 !important;font-size:13px !important;}
-    #rte-font,#se-font{width:auto !important;flex:2.4 1 0 !important;height:32px !important;} #rte-size,#se-size{width:auto !important;flex:1.5 1 0 !important;height:32px !important;}
-    .al-wrap.open .al-menu.grid{grid-template-columns:repeat(6,32px);}
-  }
-  .al-wrap .al-main{display:inline-flex !important;align-items:center;gap:3px;padding:0 6px !important;min-width:0 !important;}
-  .al-wrap .al-arrow{font-size:11px;line-height:1;}
-  .al-wrap .al-menu{display:none;position:absolute;top:100%;left:0;margin-top:3px;background:#fff;border:1px solid #c5d0e0;border-radius:8px;padding:4px;gap:4px;z-index:300;box-shadow:0 6px 18px rgba(0,0,0,.18);}
-  .al-wrap.open .al-menu{display:flex;}
-  .al-wrap .al-menu button{height:34px;min-width:38px;border:1px solid #c5d0e0;background:#fff;border-radius:6px;cursor:pointer;}
-  .al-wrap .al-menu button:hover{background:#eaf1fb;}
   .toast{
     position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
     background:var(--navy);color:#fff;padding:10px 18px;border-radius:30px;
@@ -394,144 +351,6 @@ async function toggleEntryPageBreak(key){
   await updateEntry(state.currentReportId, key, {pageBreakBefore: newVal});
   entry.pageBreakBefore = newVal;
   renderReportBody();
-}
-
-// Página com exatamente 3 fotos: 2 horizontais + 1 vertical → permite o formato 1 (horizontais à esquerda) ou 2 (horizontais à direita)
-function mix3Info(chunk){
-  if(!chunk || chunk.length !== 3) return null;
-  const H = chunk.filter(e=>!e.isTextPage && e.w >= e.h), V = chunk.filter(e=>!e.isTextPage && e.w < e.h);
-  return (H.length === 2 && V.length === 1) ? {H, V: V[0]} : null;
-}
-// Divide as fotos de uma tarefa em páginas (mesma regra do PDF)
-function chunkEntries(taskEntries, maxPer){
-  const chunks = []; let cur = [];
-  for(const e of taskEntries){
-    if(cur.length > 0 && (e.pageBreakBefore || cur.length >= maxPer)){ chunks.push(cur); cur = []; }
-    cur.push(e);
-  }
-  if(cur.length) chunks.push(cur);
-  return chunks;
-}
-async function setLayout3(key, mode){
-  const entry = state.currentEntries.find(e=>e.key===key); if(!entry) return;
-  const v = (entry.layout3|0) === mode ? 0 : mode;
-  entry.layout3 = v; renderReportBody();
-  try{ await updateEntry(state.currentReportId, key, {layout3: v}); }catch(err){ console.error(err); showToast('Erro ao salvar.'); }
-}
-
-// Nova ordem ao soltar itens ENTRE duas fotos: os itens entram (na ordem em que estavam) antes do alvo (after=false) ou depois dele (after=true).
-function groupMoveOrder(list, selSet, target, after){
-  if(selSet.has(target)) return list.slice();
-  const sel = list.filter(x=>selSet.has(x));
-  if(!sel.length) return list.slice();
-  const rest = list.filter(x=>!selSet.has(x));
-  const ti = rest.indexOf(target);
-  rest.splice(after ? ti + 1 : ti, 0, ...sel);
-  return rest;
-}
-function updateRowSelBar(){
-  let bar = document.getElementById('row-sel-bar');
-  const n = document.querySelectorAll('.entry-row.picked').length;
-  if(!bar){
-    bar = document.createElement('div'); bar.id = 'row-sel-bar';
-    bar.innerHTML = '<span id="rsb-text"></span><button type="button" id="rsb-clear">Limpar</button>';
-    document.body.appendChild(bar);
-    bar.querySelector('#rsb-clear').onclick = ()=>{
-      state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
-      document.querySelectorAll('.entry-row.picked').forEach(r=>r.classList.remove('picked'));
-      document.querySelectorAll('.row-sel.on').forEach(b=>b.classList.remove('on'));
-      updateRowSelBar();
-    };
-  }
-  bar.classList.toggle('show', n > 0 && state.screen === 'report');
-  bar.querySelector('#rsb-text').textContent = n + (n===1 ? ' foto selecionada' : ' fotos selecionadas') + (n>1 ? ' · arraste a ☰ de uma delas para mover o grupo' : ' · selecione mais para mover juntas');
-}
-function bindRowMultiSelect(main){
-  if(!state.rowSel || state.rowSel.report !== state.currentReportId) state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
-  main.querySelectorAll('.task-group-rows').forEach(rowsEl=>{
-    const task = decodeURIComponent(rowsEl.getAttribute('data-task-rows'));
-    const rows = ()=> Array.from(rowsEl.querySelectorAll('.entry-row'));
-    const keyOf = r => r.getAttribute('data-key');
-    const paint = ()=>{
-      const on = state.rowSel.task === task ? state.rowSel.keys : new Set();
-      rows().forEach(r=>{ const p = on.has(keyOf(r)); r.classList.toggle('picked', p); const b = r.querySelector('.row-sel'); if(b) b.classList.toggle('on', p); });
-      updateRowSelBar();
-    };
-    const toggle = (key, range)=>{
-      if(state.rowSel.task !== task) state.rowSel = {task, keys:new Set(), last:null, report:state.currentReportId};
-      const keys = rows().map(keyOf);
-      if(range && state.rowSel.last && keys.includes(state.rowSel.last)){
-        const a = keys.indexOf(state.rowSel.last), b = keys.indexOf(key);
-        keys.slice(Math.min(a,b), Math.max(a,b)+1).forEach(k=>state.rowSel.keys.add(k));
-      } else if(state.rowSel.keys.has(key)) state.rowSel.keys.delete(key);
-      else state.rowSel.keys.add(key);
-      state.rowSel.last = key;
-      paint();
-    };
-    rowsEl.querySelectorAll('.row-sel').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); toggle(b.getAttribute('data-key'), e.shiftKey); }; });
-    // Shift/Ctrl + clique na própria linha
-    rowsEl.addEventListener('click', e=>{
-      if(!(e.shiftKey || e.ctrlKey || e.metaKey)) return;
-      if(e.target.closest('button,input,textarea,select')) return;
-      const r = e.target.closest('.entry-row'); if(!r) return;
-      e.preventDefault(); window.getSelection && window.getSelection().removeAllRanges();
-      toggle(keyOf(r), e.shiftKey);
-    });
-    // Arrastar o grupo pela alça ☰ de uma foto selecionada
-    rowsEl.addEventListener('pointerdown', e=>{
-      const h = e.target.closest('.drag-handle'); if(!h) return;
-      const row = h.closest('.entry-row'); if(!row || !rowsEl.contains(row)) return;
-      const S = state.rowSel;
-      if(S.task !== task || !S.keys.has(keyOf(row))) return;
-      const selKeys = new Set(rows().map(keyOf).filter(k=>S.keys.has(k)));
-      if(selKeys.size < 2) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      rows().filter(r=>selKeys.has(keyOf(r))).forEach(r=>{ r.style.opacity = '.45'; });
-      const badge = document.createElement('div'); badge.className = 'group-badge'; badge.textContent = selKeys.size + ' fotos';
-      badge.style.left = (e.clientX + 12) + 'px'; badge.style.top = (e.clientY + 12) + 'px';
-      document.body.appendChild(badge);
-      const scroller = getComputedStyle(rowsEl).overflowY === 'auto' ? rowsEl : window;
-      let target = null, after = false, lastY = e.clientY;
-      const iv = setInterval(()=>{
-        const top = scroller === window ? 0 : rowsEl.getBoundingClientRect().top;
-        const bottom = scroller === window ? window.innerHeight : rowsEl.getBoundingClientRect().bottom;
-        if(lastY < top + 70) scroller.scrollBy(0, -16); else if(lastY > bottom - 70) scroller.scrollBy(0, 16);
-      }, 30);
-      const move = ev=>{
-        ev.preventDefault(); lastY = ev.clientY;
-        badge.style.left = (ev.clientX + 12) + 'px'; badge.style.top = (ev.clientY + 12) + 'px';
-        rows().forEach(r=>r.classList.remove('drop-above','drop-below'));
-        target = null; after = false;
-        let bd = 1e9;
-        for(const r of rows()){
-          if(selKeys.has(keyOf(r))) continue;
-          const b = r.getBoundingClientRect();
-          const mid = (b.top + b.bottom) / 2;
-          const d = (ev.clientY >= b.top && ev.clientY <= b.bottom) ? 0 : Math.min(Math.abs(ev.clientY - b.top), Math.abs(ev.clientY - b.bottom));
-          if(d < bd){ bd = d; target = r; after = ev.clientY > mid; }
-        }
-        if(target) target.classList.add(after ? 'drop-below' : 'drop-above');
-      };
-      const end = (ev, commit)=>{
-        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
-        clearInterval(iv); badge.remove();
-        rows().forEach(r=>{ r.style.opacity = ''; r.classList.remove('drop-above','drop-below'); });
-        if(!commit || !target) return;
-        const keys = rows().map(keyOf);
-        const newKeys = groupMoveOrder(keys, selKeys, keyOf(target), after);
-        const baseTs = Date.now();
-        newKeys.forEach((k,i)=>{ const en = state.currentEntries.find(x=>x.key===k); if(en) en.ts = baseTs + i; });
-        state.rowSel = {task:null, keys:new Set(), last:null, report:state.currentReportId};
-        renderReportBody();
-        Promise.all(newKeys.map((k,i)=> updateEntry(state.currentReportId, k, {ts: baseTs + i})))
-          .catch(err=>{ console.error('Erro ao salvar ordem das fotos', err); showToast('Erro ao salvar a nova ordem.'); });
-      };
-      const up = ev=> end(ev, true), cancel = ev=> end(ev, false);
-      document.addEventListener('pointermove', move, {passive:false});
-      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
-    }, true);
-    paint();
-  });
 }
 
 // Generic press-and-drag reordering for a flat list of sibling items inside `container`.
@@ -796,7 +615,7 @@ function rteFontKey(f){
 }
 function richFromEditor(root){
   const runs = [];
-  const sameStyle = (a,b)=> !!a.b===!!b.b && !!a.i===!!b.i && !!a.u===!!b.u && (a.c||'')===(b.c||'') && (a.f||'')===(b.f||'') && (a.z||0)===(b.z||0) && (a.a||'')===(b.a||'');
+  const sameStyle = (a,b)=> !!a.b===!!b.b && !!a.i===!!b.i && !!a.u===!!b.u && (a.c||'')===(b.c||'') && (a.f||'')===(b.f||'') && (a.z||0)===(b.z||0);
   const push = (t, st)=>{
     if(!t) return;
     const l = runs[runs.length-1];
@@ -824,14 +643,8 @@ function richFromEditor(root){
       if(stl.color){ const c = rteNormColor(stl.color); if(c) s.c = c; }
       if(stl.fontFamily){ const f = rteFontKey(stl.fontFamily); if(f) s.f = f; }
       if(stl.fontSize && /px$/.test(stl.fontSize)){ const z = Math.round(parseFloat(stl.fontSize) * 13 / 14); if(z >= 6 && z <= 72) s.z = z; }
-      else if(stl.fontSize && /pt$/.test(stl.fontSize)){ const z = Math.round(parseFloat(stl.fontSize) * 4 / 3 * 13 / 14); if(z >= 6 && z <= 72) s.z = z; }
     }
     const block = (tag==='DIV' || tag==='P' || tag==='LI' || tag==='UL' || tag==='OL');
-    if(block){
-      const al = ((stl && stl.textAlign) || node.getAttribute('align') || '').toLowerCase();
-      if(al==='center') s.a = 'c'; else if(al==='right' || al==='end') s.a = 'r'; else if(al==='justify') s.a = 'j';
-      else if(al==='left' || al==='start') delete s.a;
-    }
     if(block && !endsNL()) push('\n', st);
     if(tag==='LI'){
       const par = node.parentNode;
@@ -851,196 +664,8 @@ function richFromEditor(root){
   if(runs.length) runs[0].t = runs[0].t.replace(/^\s+/,'');
   return runs.filter(r=>r.t);
 }
-const RTE_ALIGN_ICON = (()=>{
-  const mk = ls => `<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" style="display:block;margin:auto"><g stroke="currentColor" stroke-width="2" stroke-linecap="round">${ls.map((l,i)=>`<line x1="${l[0]}" x2="${l[1]}" y1="${2+i*3.3}" y2="${2+i*3.3}"/>`).join('')}</g></svg>`;
-  return {
-    l: mk([[1,17],[1,11],[1,17],[1,9]]),
-    c: mk([[1,17],[4,14],[1,17],[5,13]]),
-    r: mk([[1,17],[7,17],[1,17],[9,17]]),
-    j: mk([[1,17],[1,17],[1,17],[1,17]])
-  };
-})();
-const RTE_PAINT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v6H11v3"/><rect x="9" y="15" width="4" height="6" rx="1"/></svg>';
-
-// Menus suspensos genéricos da barra (caixa alta/baixa, símbolos, cor)
-function enableDropdown(wrap){
-  const main = wrap.querySelector('.al-main');
-  wrap.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown', e=>e.preventDefault()));
-  main.addEventListener('click', e=>{
-    e.stopPropagation();
-    document.querySelectorAll('.al-wrap.open').forEach(w=>{ if(w!==wrap) w.classList.remove('open'); });
-    wrap.classList.toggle('open');
-  });
-  wrap.querySelectorAll('.al-menu button').forEach(b=>b.addEventListener('click', ()=>{ if(!b.hasAttribute('data-color')) wrap.classList.remove('open'); }));
-  document.addEventListener('click', e=>{ if(!wrap.contains(e.target)) wrap.classList.remove('open'); });
-}
-// MAIÚSCULAS / Primeira Letra Maiúscula / minúsculas no trecho selecionado (mantém a formatação)
-function rteChangeCase(ed, mode){
-  const sel = window.getSelection();
-  if(!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)){ showToast('Selecione o texto primeiro.'); return; }
-  const r = sel.getRangeAt(0);
-  const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
-  const up = c=>{ const u = c.toLocaleUpperCase('pt-BR'); return u.length === c.length ? u : c; };
-  const lo = c=>{ const u = c.toLocaleLowerCase('pt-BR'); return u.length === c.length ? u : c; };
-  const wordCh = /[\p{L}\p{N}'’]/u;
-  let prevWord = false;
-  const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
-  let n; const nodes = [];
-  while((n = w.nextNode())){ if(r.intersectsNode(n)) nodes.push(n); }
-  nodes.forEach(node=>{
-    const d = node.data;
-    const from = node === sc ? so : 0, to = node === ec ? eo : d.length;
-    if(to <= from) return;
-    let out = '';
-    for(const ch of d.slice(from, to)){
-      if(mode === 'upper') out += up(ch);
-      else if(mode === 'lower') out += lo(ch);
-      else out += prevWord ? lo(ch) : up(ch);
-      prevWord = wordCh.test(ch);
-    }
-    if(out.length === to - from) node.data = d.slice(0, from) + out + d.slice(to);
-  });
-  const nr = document.createRange(); nr.setStart(sc, so); nr.setEnd(ec, eo);
-  sel.removeAllRanges(); sel.addRange(nr);
-}
-// Mostra no seletor o nome da fonte e o tamanho do trecho onde está o cursor
-function enableToolbarState(ed, fontSel, sizeSel){
-  const FONTS = {helvetica:'Arial', times:'Times New Roman', courier:'Courier New'};
-  const sync = ()=>{
-    const sel = window.getSelection();
-    let el = ed;
-    if(sel.rangeCount && ed.contains(sel.anchorNode)) el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
-    const cs = getComputedStyle(el);
-    if(fontSel) fontSel.value = FONTS[rteFontKey(cs.fontFamily) || 'helvetica'];
-    if(sizeSel){
-      const edPx = parseFloat(getComputedStyle(ed).fontSize), px = parseFloat(cs.fontSize);
-      const z = Math.abs(px - edPx) < 0.6 ? 13 : Math.round(px * 13 / 14);
-      if(![...sizeSel.options].some(o=>+o.value === z)){
-        const o = document.createElement('option'); o.value = z; o.textContent = z;
-        const after = [...sizeSel.options].find(x=>+x.value > z);
-        sizeSel.insertBefore(o, after || null);
-      }
-      sizeSel.value = String(z);
-    }
-  };
-  ed._sync = sync;
-  document.addEventListener('selectionchange', ()=>{ const sel = window.getSelection(); if(sel.rangeCount && ed.contains(sel.anchorNode)) sync(); });
-  ed.addEventListener('input', sync);
-  sync();
-}
-function enableTextTools(ed, bar, fontSel, sizeSel){
-  bar.querySelectorAll('.al-wrap.dd').forEach(enableDropdown);
-  bar.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click', ()=>rteChangeCase(ed, b.dataset.case)));
-  bar.querySelectorAll('[data-sym]').forEach(b=>b.addEventListener('click', ()=>{ ed.focus(); document.execCommand('insertText', false, b.dataset.sym); }));
-  enableToolbarState(ed, fontSel, sizeSel);
-}
-
-// Botão único de alinhamento com menu (esquerda, centro, direita, justificar); o ícone mostra o alinhamento atual
-function enableAlignMenu(ed, wrap){
-  if(!wrap) return;
-  const main = wrap.querySelector('.al-main');
-  const icon = ()=>{
-    const sel = window.getSelection(); if(!sel.rangeCount || !ed.contains(sel.anchorNode)) return;
-    let el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
-    while(el && el !== ed && !/^(DIV|P|LI)$/.test(el.tagName)) el = el.parentElement;
-    const a = getComputedStyle(el || ed).textAlign;
-    const k = a === 'center' ? 'c' : (a === 'right' || a === 'end') ? 'r' : a === 'justify' ? 'j' : 'l';
-    main.innerHTML = RTE_ALIGN_ICON[k] + '<span class="al-arrow">&#9662;</span>';
-  };
-  wrap.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown', e=>e.preventDefault()));
-  main.addEventListener('click', e=>{ e.stopPropagation(); wrap.classList.toggle('open'); });
-  wrap.querySelectorAll('.al-menu button').forEach(b=>b.addEventListener('click', ()=>{ wrap.classList.remove('open'); setTimeout(icon, 20); }));
-  document.addEventListener('click', e=>{ if(!wrap.contains(e.target)) wrap.classList.remove('open'); });
-  ['mouseup','keyup','touchend'].forEach(ev=>ed.addEventListener(ev, ()=>setTimeout(icon, 10)));
-}
-
-// Pincel de formatação (como no Word): copia a formatação onde está o cursor/seleção e aplica no próximo trecho selecionado.
-function enableFormatPainter(ed, btn){
-  if(!btn) return;
-  let fmt = null, sticky = false;
-  const selInside = ()=>{ const sel = window.getSelection(); return sel.rangeCount && ed.contains(sel.anchorNode); };
-  const capture = ()=>{
-    if(!selInside()){ showToast('Clique no texto que tem a formatação que você quer copiar.'); return false; }
-    const sel = window.getSelection();
-    const n = sel.anchorNode; const el = n.nodeType === 1 ? n : n.parentElement;
-    const cs = getComputedStyle(el);
-    let col = ''; try{ col = document.queryCommandValue('foreColor'); }catch(e){}
-    let blk = el; while(blk && blk !== ed && !/^(DIV|P|LI)$/.test(blk.tagName)) blk = blk.parentElement;
-    const al = getComputedStyle(blk || ed).textAlign;
-    fmt = {
-      b: document.queryCommandState('bold'), i: document.queryCommandState('italic'), u: document.queryCommandState('underline'),
-      c: rteNormColor(col || cs.color), f: rteFontKey(cs.fontFamily),
-      z: Math.round(parseFloat(cs.fontSize) * 13 / 14), defZ: Math.round(parseFloat(getComputedStyle(ed).fontSize) * 13 / 14),
-      al: al === 'center' ? 'justifyCenter' : al === 'right' || al === 'end' ? 'justifyRight' : al === 'justify' ? 'justifyFull' : 'justifyLeft'
-    };
-    return true;
-  };
-  const setOn = on=>{ btn.classList.toggle('on', on); btn.style.background = on ? '#cfe0f7' : ''; ed.style.cursor = on ? 'copy' : ''; if(!on){ fmt = null; sticky = false; } };
-  const apply = ()=>{
-    if(!fmt || !selInside()) return;
-    const sel = window.getSelection(); if(sel.isCollapsed) return;
-    try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
-    ['bold','italic','underline'].forEach((cmd, k)=>{ const want = [fmt.b, fmt.i, fmt.u][k]; if(document.queryCommandState(cmd) !== !!want) document.execCommand(cmd); });
-    document.execCommand('foreColor', false, fmt.c || '#141414');
-    document.execCommand('fontName', false, {courier:'Courier New', times:'Times New Roman'}[fmt.f] || 'Arial');
-    document.execCommand(fmt.al);
-    const z = fmt.z === fmt.defZ ? 13 : fmt.z;
-    try{ document.execCommand('styleWithCSS', false, false); }catch(e){}
-    document.execCommand('fontSize', false, '7');
-    const made = [];
-    ed.querySelectorAll('font[size="7"]').forEach(f=>{
-      const sp = document.createElement('span'); sp.style.fontSize = (z * 14 / 13).toFixed(1) + 'px';
-      while(f.firstChild) sp.appendChild(f.firstChild);
-      f.replaceWith(sp);
-      sp.querySelectorAll('[style*="font-size"]').forEach(x=>{ x.style.fontSize = ''; });
-      made.push(sp);
-    });
-    if(made.length){ const r = document.createRange(); r.setStartBefore(made[0]); r.setEndAfter(made[made.length-1]); sel.removeAllRanges(); sel.addRange(r); }
-    if(!sticky) setOn(false);
-  };
-  btn.addEventListener('mousedown', e=>e.preventDefault());
-  btn.addEventListener('click', ()=>{ if(fmt){ setOn(false); } else if(capture()){ setOn(true); } });
-  btn.addEventListener('dblclick', ()=>{ if(!fmt && !capture()) return; setOn(true); sticky = true; });
-  const later = ()=> setTimeout(apply, 30);
-  ed.addEventListener('mouseup', later); ed.addEventListener('touchend', later); ed.addEventListener('keyup', e=>{ if(e.shiftKey || e.key==='Shift') later(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && fmt) setOn(false); });
-}
-
-// Colar mantendo a formatação (negrito, itálico, sublinhado, cor, fonte, tamanho, listas e quebras de linha)
-// do que foi copiado — de outra caixa de texto do app, do Word, de uma página da internet etc.
-// Só as formatações que o PDF suporta são mantidas; o resto vira texto simples.
-function enableRichPaste(ed){
-  ed.addEventListener('paste', e=>{
-    const cd = e.clipboardData || window.clipboardData;
-    if(!cd) return;
-    e.preventDefault();
-    const html = cd.getData('text/html');
-    const plain = cd.getData('text/plain') || '';
-    let runs = null;
-    if(html){
-      try{
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        doc.querySelectorAll('script,style,meta,title,head').forEach(n=>n.remove());
-        // copiar dentro de uma caixa do app: o navegador acrescenta o estilo padrão da caixa em tudo — tira o que é igual ao padrão
-        const cs = getComputedStyle(ed);
-        const defColor = rteNormColor(cs.color), defFont = rteFontKey(cs.fontFamily);
-        const defZ = Math.round(parseFloat(cs.fontSize) * 13 / 14);
-        runs = richFromEditor(doc.body).map(r=>{
-          const o = Object.assign({}, r);
-          if(o.z === defZ) delete o.z;
-          if(o.c && o.c === defColor) delete o.c;
-          if(o.f && o.f === defFont) delete o.f;
-          return o;
-        });
-        if(!runs.length || !runs.some(r=>String(r.t).trim())) runs = null;
-      }catch(err){ runs = null; }
-    }
-    if(runs) document.execCommand('insertHTML', false, richToHtml(runs));
-    else document.execCommand('insertText', false, plain);
-  });
-}
 function richToHtml(runs){
-  const span = r=>{
+  return runs.map(r=>{
     let css = '';
     if(r.b) css += 'font-weight:bold;';
     if(r.i) css += 'font-style:italic;';
@@ -1048,27 +673,9 @@ function richToHtml(runs){
     if(r.c) css += 'color:' + r.c + ';';
     if(r.z) css += 'font-size:' + (r.z * 14 / 13).toFixed(1) + 'px;';
     if(r.f) css += 'font-family:' + ({helvetica:'Arial,Helvetica,sans-serif', times:"'Times New Roman',Times,serif", courier:"'Courier New',Courier,monospace"}[r.f]||'inherit') + ';';
-    const h = escapeHtml(r.t);
+    const h = escapeHtml(r.t).replace(/\n/g,'<br>');
     return css ? `<span style="${css}">${h}</span>` : h;
-  };
-  // separa em parágrafos (cada \n começa um novo); o alinhamento vale para o parágrafo todo
-  const paras = [{a:'', h:''}];
-  runs.forEach(r=>{
-    String(r.t).split('\n').forEach((part, idx)=>{
-      if(idx > 0) paras.push({a:'', h:''});
-      const P = paras[paras.length-1];
-      if(r.a && !P.a) P.a = r.a;
-      if(part) P.h += span(Object.assign({}, r, {t:part}));
-    });
-  });
-  const AL = {c:'center', r:'right', j:'justify'};
-  let out = '';
-  paras.forEach((P, i)=>{
-    const last = i === paras.length - 1;
-    if(P.a && AL[P.a]) out += `<div style="text-align:${AL[P.a]};">${P.h || '<br>'}</div>`;
-    else out += P.h + (last ? '' : '<br>');
-  });
-  return out;
+  }).join('');
 }
 function richParse(s){
   if(!s) return null;
@@ -1095,14 +702,13 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
   const lines = [];
   paras.forEach(p=>{
     let line = [], w = 0, ln = 0, ind = 0;
-    const pal = (p.find(r=>r.a) || {}).a || '';
     if(p.length){
       const m = /^(\u2022|\d+\.)\s/.exec(p[0].t);
       if(m) ind = measure(m[0], p[0]);
     }
     const flush = ()=>{
       while(line.length && /^\s+$/.test(line[line.length-1].t)) line.pop();
-      line.ind = ln > 0 ? ind : 0; ln++; line.al = pal;
+      line.ind = ln > 0 ? ind : 0; ln++;
       lines.push(line); line = []; w = ind; 
     };
     p.forEach(r=>{
@@ -1124,7 +730,6 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
       });
     });
     flush();
-    if(lines.length) lines[lines.length-1].last = true;
   });
   const savedDraw = doc.getDrawColor ? doc.getDrawColor() : null;
   const savedLW = doc.getLineWidth ? doc.getLineWidth() : null;
@@ -1133,19 +738,10 @@ function drawRichRuns(doc, runs, x, y, maxW, lineH, size, bottom, onNewPage){
     const extra = (maxSz - size) * lineH / size;
     if(onNewPage && (y + extra) > bottom){ y = onNewPage(); }
     y += extra;
-    let cx = x + (line.ind || 0), i = 0, gap = 0, justify = false;
-    const lw = line.reduce((m, r)=> m + r.w, 0);
-    const room = maxW - (line.ind || 0) - lw;
-    if(line.al === 'c' && room > 0) cx += room / 2;
-    else if(line.al === 'r' && room > 0) cx += room;
-    else if(line.al === 'j' && !line.last && room > 0){
-      const nsp = line.filter(r=>/^\s+$/.test(r.t)).length;
-      if(nsp){ gap = room / nsp; justify = true; }
-    }
+    let cx = x + (line.ind || 0), i = 0;
     while(i < line.length){
       let seg = line[i], j = i + 1, text = seg.t, wsum = seg.w;
-      if(justify){ if(/^\s+$/.test(seg.t)) wsum += gap; }
-      else while(j < line.length && key(line[j]) === key(seg)){ text += line[j].t; wsum += line[j].w; j++; }
+      while(j < line.length && key(line[j]) === key(seg)){ text += line[j].t; wsum += line[j].w; j++; }
       const rgb = hex2rgb(seg.c || RTE_DEFAULT_COLOR);
       doc.setFont(famOf(seg), styleOf(seg)); doc.setFontSize(szOf(seg));
       doc.setTextColor(rgb[0], rgb[1], rgb[2]);
@@ -1561,7 +1157,16 @@ async function buildPDFDoc(reportId, opts){
         const SGAP = 12, STW = 250, RIGHT = PW - 60;
         if(sidePos === 'right'){ pW = RIGHT - STW - SGAP - 40; sideRect = {x: RIGHT - STW, y: areaTop, w: STW, h: areaH}; }
         else if(sidePos === 'left'){ pX = 40 + STW + SGAP; pW = RIGHT - pX; sideRect = {x: 40, y: areaTop, w: STW, h: areaH}; }
-        else { const th = Math.min(130, Math.round(areaH * 0.33)); pW = RIGHT - 40; pH = areaH - th - SGAP; sideRect = {x: 40, y: areaTop + areaH - th, w: RIGHT - 40, h: th}; }
+        else {
+          // altura acompanha a quantidade de texto, até o máximo de antes (130 ou 33% da área)
+          const maxTh = Math.min(130, Math.round(areaH * 0.33));
+          const meas = {setFont:(...a)=>doc.setFont(...a), setFontSize:(...a)=>doc.setFontSize(...a), getTextWidth:t=>doc.getTextWidth(t),
+            setTextColor(){}, setDrawColor(){}, setLineWidth(){}, text(){}, line(){}};
+          const endY = drawRichRuns(meas, sideRuns, 0, 21, RIGHT - 40 - 16, 19, 13, Infinity, null);
+          doc.setFont('helvetica','normal'); doc.setFontSize(13);
+          const th = Math.max(44, Math.min(maxTh, Math.ceil(endY - 11)));
+          pW = RIGHT - 40; pH = areaH - th - SGAP; sideRect = {x: 40, y: areaTop + areaH - th, w: RIGHT - 40, h: th};
+        }
       }
 
       if(pageMode === 'text'){
@@ -1609,22 +1214,7 @@ async function buildPDFDoc(reportId, opts){
         const labelFontSize = chunk.length<=2 ? 12 : 10.5;
         const lineH = chunk.length<=2 ? 14 : 12;
         const labelPadW = chunk.length<=2 ? 24 : 18;
-        // células: padrão (grade) ou formato 1/2 para páginas com 2 horizontais + 1 vertical
-        const cells = chunk.map((_, idx)=>{
-          const col = idx % cols, row = Math.floor(idx / cols);
-          return {x: pX + col*(cellW+gap), y: pTop + row*(cellH+gap), w: cellW, h: cellH};
-        });
-        const mix = mix3Info(chunk), mode3 = mix ? (chunk[0].layout3|0) : 0;
-        if(mode3 === 1 || mode3 === 2){
-          const hw = (pW - gap) * 0.52, vw = pW - gap - hw, hh = (pH - gap) / 2;
-          const hx = mode3 === 1 ? pX : pX + vw + gap, vx = mode3 === 1 ? pX + hw + gap : pX;
-          let hi = 0;
-          chunk.forEach((e, idx)=>{
-            if(e === mix.V) cells[idx] = {x: vx, y: pTop, w: vw, h: pH};
-            else { cells[idx] = {x: hx, y: pTop + hi*(hh+gap), w: hw, h: hh}; hi++; }
-          });
-        }
-        const maxLabelTextW = Math.min(...cells.map(c=>c.w)) - labelPadW - 4;
+        const maxLabelTextW = cellW - labelPadW - 4;
 
         // Wrap every label first so all cells in this page reserve the same vertical space
         // for the tallest caption (keeps the grid aligned and never lets text spill into
@@ -1633,11 +1223,13 @@ async function buildPDFDoc(reportId, opts){
         const wrappedLabels = chunk.map(entry => doc.splitTextToSize(phaseLabel(entry), maxLabelTextW));
         const maxLines = Math.max(1, ...wrappedLabels.map(l => l.length));
         const labelH = maxLines*lineH + 10;
+        const maxImgH = cellH - labelH - labelGap;
 
         chunk.forEach((entry, idx)=>{
-          const cell = cells[idx];
-          const cellX = cell.x, cellY = cell.y, cellW = cell.w, cellH = cell.h;
-          const maxImgH = cellH - labelH - labelGap;
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const cellX = pX + col*(cellW+gap);
+          const cellY = pTop + row*(cellH+gap);
           try{
             const ratio = Math.min(cellW/entry.w, maxImgH/entry.h);
             const iw = entry.w*ratio, ih = entry.h*ratio;
@@ -1795,7 +1387,6 @@ const sideEl = document.getElementById('side-list');
 
 function render(){
   const __se = document.getElementById('side-editor'); if(__se && state.screen !== 'report') __se.remove();
-  const __rb = document.getElementById('row-sel-bar'); if(__rb && state.screen !== 'report') __rb.classList.remove('show');
   updateSplitClass();
   renderScreen();
   syncSidebar();
@@ -1835,6 +1426,7 @@ function renderAccessRequest(){
     <main>
       <div class="card">
         <h2>Solicitar acesso</h2>
+        <div class="hint" style="margin-bottom:10px;">Esse app é de uso restrito à equipe. Informe seu nome para pedir acesso.</div>
         <label>Seu nome</label>
         <input type="text" id="f-request-name" placeholder="Ex: João Silva">
         <div class="btn-row">
@@ -2061,29 +1653,18 @@ function openSideEditor(key){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
-          <span class="al-wrap"><button type="button" class="al-main" title="Alinhamento">${RTE_ALIGN_ICON.l}<span class="al-arrow">&#9662;</span></button><span class="al-menu">
-            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
-            <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
-            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
-            <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Maiúsculas e minúsculas"><span style="font-size:14px;font-weight:bold;">Aa</span><span class="al-arrow">&#9662;</span></button><span class="al-menu col">
-            <button type="button" data-case="upper">MAIÚSCULAS</button>
-            <button type="button" data-case="title">Primeira Letra Maiúscula</button>
-            <button type="button" data-case="lower">minúsculas</button></span></span>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Símbolos"><span style="font-size:16px;font-weight:bold;">Ω</span><span class="al-arrow">&#9662;</span></button><span class="al-menu grid rt"><button type="button" data-sym="°">°</button><button type="button" data-sym="±">±</button><button type="button" data-sym="×">×</button><button type="button" data-sym="÷">÷</button><button type="button" data-sym="²">²</button><button type="button" data-sym="³">³</button><button type="button" data-sym="µ">µ</button><button type="button" data-sym="½">½</button><button type="button" data-sym="¼">¼</button><button type="button" data-sym="¾">¾</button><button type="button" data-sym="•">•</button><button type="button" data-sym="–">–</button><button type="button" data-sym="—">—</button><button type="button" data-sym="…">…</button><button type="button" data-sym="©">©</button><button type="button" data-sym="®">®</button><button type="button" data-sym="™">™</button><button type="button" data-sym="§">§</button><button type="button" data-sym="¶">¶</button><button type="button" data-sym="€">€</button><button type="button" data-sym="£">£</button><button type="button" data-sym="¥">¥</button><button type="button" data-sym="«">«</button><button type="button" data-sym="»">»</button></span></span>
-          <button type="button" id="se-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
-          <select id="se-font" title="Fonte"><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
-          <select id="se-size" title="Tamanho">${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Cor do texto"><span style="font-weight:bold;font-size:15px;border-bottom:4px solid #c62828;line-height:15px;">A</span></button><span class="al-menu rt" style="gap:6px;align-items:center;padding:6px 8px;">
-            <button type="button" class="sw" data-color="#141414" style="background:#141414" title="Preto"></button>
-            <button type="button" class="sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
-            <button type="button" class="sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
-            <button type="button" class="sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
-            <input type="color" id="se-color" value="#141414" title="Outra cor"></span></span>
+          <select id="se-font" title="Fonte"><option value="">Fonte</option><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
+          <select id="se-size" title="Tamanho"><option value="">Tamanho</option>${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}</select>
+          <button type="button" class="sw" data-color="#141414" style="background:#141414" title="Preto"></button>
+          <button type="button" class="sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
+          <button type="button" class="sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
+          <button type="button" class="sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
+          <input type="color" id="se-color" value="#141414" title="Outra cor">
         </div>
         <div id="se-ed" contenteditable="true"></div>
+        <div class="se-hint">O texto vale para a página inteira (todas as fotos até “nova página”). Se não couber na caixa, continua numa página seguinte no PDF. Use o 👁 da tarefa para ver como fica.</div>
       </div>
-      <div id="se-offmsg" style="display:none;"></div>
+      <div class="se-hint" id="se-offmsg" style="display:none;">Caixa desligada: a página fica só com as fotos.</div>
       <div class="btn-row"><button class="btn btn-primary" id="se-save">Salvar</button><button class="btn btn-ghost" id="se-cancel">Cancelar</button></div>
     </div>`;
   document.body.appendChild(ov);
@@ -2111,19 +1692,15 @@ function openSideEditor(key){
   });
   const restoreSel = ()=>{ ed.focus(); if(savedRange){ const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
   const fmt = (cmd, val)=>{ restoreSel(); try{ document.execCommand('styleWithCSS', false, true); }catch(e){} document.execCommand(cmd, false, val); };
-  enableRichPaste(ed);
-  enableFormatPainter(ed, ov.querySelector('#se-paint'));
-  enableAlignMenu(ed, ov.querySelector('#se-bar .al-wrap'));
-  enableTextTools(ed, ov.querySelector('#se-bar'), ov.querySelector('#se-font'), ov.querySelector('#se-size'));
+  ed.addEventListener('paste', e=>{ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
   ov.querySelectorAll('#se-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{ if(b.dataset.cmd) fmt(b.dataset.cmd); else if(b.dataset.color) fmt('foreColor', b.dataset.color); };
   });
-  ov.querySelector('#se-font').onchange = function(){ if(this.value) fmt('fontName', this.value); setTimeout(()=>ed._sync && ed._sync(), 30); };
+  ov.querySelector('#se-font').onchange = function(){ if(this.value) fmt('fontName', this.value); this.value = ''; };
   ov.querySelector('#se-color').oninput = function(){ fmt('foreColor', this.value); };
   ov.querySelector('#se-size').onchange = function(){
-    const z = +this.value; if(!z) return;
-    setTimeout(()=>ed._sync && ed._sync(), 60);
+    const z = +this.value; this.value = ''; if(!z) return;
     restoreSel();
     const sel = window.getSelection();
     if(!sel.rangeCount || sel.isCollapsed){ showToast('Selecione o trecho para mudar o tamanho.'); return; }
@@ -2270,6 +1847,7 @@ function buildReportListHtml(reports){
 function targetPickerHtml(){
   return `<label>Relatório de destino</label>
     <input type="hidden" id="f-target-report" value="">
+    <div class="hint">Navegue pelas pastas: turma, mês e setor.</div>
     <div id="tp-box"></div>`;
 }
 function bindTargetPicker(container, others){
@@ -2475,6 +2053,7 @@ function renderHeaderForm(mode){
       <div class="card">
         <label>Título do relatório (capa)</label>
         <input type="text" id="f-titulo" placeholder="Ex: Relatório Fotográfico" value="${escapeHtml(h.tituloRelatorio !== undefined ? h.tituloRelatorio : 'Relatório Fotográfico')}">
+        <div class="hint">Esse texto aparece na primeira página do PDF. Pode apagar ou trocar como quiser.</div>
         <label>Embarcação</label>
         <input type="text" id="f-embarcacao" placeholder="Ex: Bram Power" value="${escapeHtml(h.embarcacao||'')}">
         <label>Turma</label>
@@ -2491,11 +2070,13 @@ function renderHeaderForm(mode){
         <input type="text" id="f-periodo" placeholder="Ex: 04/09/24 a 11/09/24" value="${escapeHtml(h.periodo||'')}">
         <label>Colaboradores</label>
         <input type="text" id="f-colaboradores" placeholder="Ex: João Silva, Maria Souza, Pedro Lima" value="${escapeHtml(h.colaboradores||'')}">
+        <div class="hint">Separe os nomes por vírgula.</div>
 
         <label>Fotos por página no PDF</label>
         <div class="phase-choice" id="ppp-choice">
           ${[1,2,3,4].map(n=>`<button type="button" class="phase-btn${(h.photosPerSlide||2)===n?' active-Durante':''}" data-ppp="${n}">${n}</button>`).join('')}
         </div>
+        <div class="hint">Quantas fotos aparecem juntas em cada página do relatório (máximo 4).</div>
 
         <div class="btn-row">
           <button class="btn btn-primary" id="btn-save-header">${isEdit ? 'Salvar alterações' : 'Criar relatório'}</button>
@@ -2661,33 +2242,21 @@ function renderAddTextPage(){
           <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
           <button type="button" data-cmd="insertUnorderedList" title="Marcadores">&#8226;&#8801;</button>
           <button type="button" data-cmd="insertOrderedList" title="Numeração">1.</button>
-          <span class="al-wrap"><button type="button" class="al-main" title="Alinhamento">${RTE_ALIGN_ICON.l}<span class="al-arrow">&#9662;</span></button><span class="al-menu">
-            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">${RTE_ALIGN_ICON.l}</button>
-            <button type="button" data-cmd="justifyCenter" title="Centralizar">${RTE_ALIGN_ICON.c}</button>
-            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">${RTE_ALIGN_ICON.r}</button>
-            <button type="button" data-cmd="justifyFull" title="Justificar">${RTE_ALIGN_ICON.j}</button></span></span>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Maiúsculas e minúsculas"><span style="font-size:14px;font-weight:bold;">Aa</span><span class="al-arrow">&#9662;</span></button><span class="al-menu col">
-            <button type="button" data-case="upper">MAIÚSCULAS</button>
-            <button type="button" data-case="title">Primeira Letra Maiúscula</button>
-            <button type="button" data-case="lower">minúsculas</button></span></span>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Símbolos"><span style="font-size:16px;font-weight:bold;">Ω</span><span class="al-arrow">&#9662;</span></button><span class="al-menu grid rt"><button type="button" data-sym="°">°</button><button type="button" data-sym="±">±</button><button type="button" data-sym="×">×</button><button type="button" data-sym="÷">÷</button><button type="button" data-sym="²">²</button><button type="button" data-sym="³">³</button><button type="button" data-sym="µ">µ</button><button type="button" data-sym="½">½</button><button type="button" data-sym="¼">¼</button><button type="button" data-sym="¾">¾</button><button type="button" data-sym="•">•</button><button type="button" data-sym="–">–</button><button type="button" data-sym="—">—</button><button type="button" data-sym="…">…</button><button type="button" data-sym="©">©</button><button type="button" data-sym="®">®</button><button type="button" data-sym="™">™</button><button type="button" data-sym="§">§</button><button type="button" data-sym="¶">¶</button><button type="button" data-sym="€">€</button><button type="button" data-sym="£">£</button><button type="button" data-sym="¥">¥</button><button type="button" data-sym="«">«</button><button type="button" data-sym="»">»</button></span></span>
-          <button type="button" id="rte-paint" title="Pincel de formatação">${RTE_PAINT_ICON}</button>
           <select id="rte-font" title="Fonte">
-            
+            <option value="">Fonte</option>
             <option value="Arial">Arial</option>
             <option value="Times New Roman">Times New Roman</option>
             <option value="Courier New">Courier New</option>
           </select>
           <select id="rte-size" title="Tamanho">
-            
-            ${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}</option>`).join('')}
+            <option value="">Tamanho</option>
+            ${[10,11,12,13,14,16,18,20,24,28,32].map(n=>`<option value="${n}">${n}${n===13?' (padrão)':''}</option>`).join('')}
           </select>
-          <span class="al-wrap dd"><button type="button" class="al-main" title="Cor do texto"><span style="font-weight:bold;font-size:15px;border-bottom:4px solid #c62828;line-height:15px;">A</span></button><span class="al-menu rt" style="gap:6px;align-items:center;padding:6px 8px;">
-            <button type="button" class="rte-sw" data-color="#141414" style="background:#141414" title="Preto"></button>
-            <button type="button" class="rte-sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
-            <button type="button" class="rte-sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
-            <button type="button" class="rte-sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
-            <input type="color" id="rte-color" value="#141414" title="Outra cor"></span></span>
+          <button type="button" class="rte-sw" data-color="#141414" style="background:#141414" title="Preto"></button>
+          <button type="button" class="rte-sw" data-color="#1f4e9c" style="background:#1f4e9c" title="Azul"></button>
+          <button type="button" class="rte-sw" data-color="#c62828" style="background:#c62828" title="Vermelho"></button>
+          <button type="button" class="rte-sw" data-color="#2e7d32" style="background:#2e7d32" title="Verde"></button>
+          <input type="color" id="rte-color" value="#141414" title="Outra cor">
         </div>
         <div id="f-page-body" contenteditable="true" data-ph="Escreva o que quiser aqui..."></div>
         <div class="btn-row">
@@ -2719,10 +2288,11 @@ function renderAddTextPage(){
     try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
     document.execCommand(cmd, false, val);
   };
-  enableRichPaste(ed);
-  enableFormatPainter(ed, document.getElementById('rte-paint'));
-  enableAlignMenu(ed, document.querySelector('#rte-bar .al-wrap'));
-  enableTextTools(ed, document.getElementById('rte-bar'), document.getElementById('rte-font'), document.getElementById('rte-size'));
+  ed.addEventListener('paste', e=>{
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
   document.querySelectorAll('#rte-bar button').forEach(b=>{
     b.addEventListener('mousedown', e=>e.preventDefault());
     b.onclick = ()=>{
@@ -2732,12 +2302,11 @@ function renderAddTextPage(){
   });
   document.getElementById('rte-font').onchange = function(){
     if(this.value) fmt('fontName', this.value);
-    setTimeout(()=>ed._sync && ed._sync(), 30);
+    this.value = '';
   };
   document.getElementById('rte-size').onchange = function(){
-    const z = +this.value;
+    const z = +this.value; this.value = '';
     if(!z) return;
-    setTimeout(()=>ed._sync && ed._sync(), 60);
     restoreSel();
     const sel = window.getSelection();
     if(!sel.rangeCount || sel.isCollapsed){ showToast('Selecione o trecho para mudar o tamanho.'); return; }
@@ -2876,10 +2445,6 @@ function renderReportBodyInner(){
       </div>`;
     }
 
-    const maxPer = Math.min(4, Math.max(1, (state.currentHeader && state.currentHeader.photosPerSlide) || 2));
-    const pageChunks = chunkEntries(taskEntries, maxPer);
-    const mixFirst = new Map();
-    pageChunks.forEach(ch=>{ if(mix3Info(ch)) mixFirst.set(ch[0].key, ch[0].layout3|0); });
     const rowsParts = taskEntries.map((entry, eIdx)=>{
       const isGroupStart = eIdx === 0 || !!entry.pageBreakBefore;
       const pageMode = entry.pageMode === 'text' ? 'text' : 'tags';
@@ -2894,12 +2459,9 @@ function renderReportBodyInner(){
           ${pageMode==='text' ? `<textarea class="page-text-input" data-key="${entry.key}" placeholder="Texto desta página (ex: medidas, observações)..." style="width:100%;box-sizing:border-box;min-height:44px;font-size:12.5px;padding:7px 9px;">${escapeHtml(entry.pageText||'')}</textarea>` : ''}
         </div>`;
       }
-      const l3 = mixFirst.has(entry.key) ? `<div class="l3-bar" style="display:flex;justify-content:flex-end;gap:6px;margin:4px 0;">${[1,2].map(n=>`<button type="button" class="l3-btn" data-key="${entry.key}" data-mode="${n}" style="width:32px;height:30px;border-radius:7px;border:1.5px solid ${mixFirst.get(entry.key)===n?'var(--orange)':'var(--border)'};background:${mixFirst.get(entry.key)===n?'var(--orange)':'#fff'};color:${mixFirst.get(entry.key)===n?'#fff':'var(--navy)'};font-weight:700;cursor:pointer;">${n}</button>`).join('')}</div>` : '';
       const row = `
       ${header}
-      ${l3}
       <div class="entry-row" data-key="${entry.key}">
-        <button type="button" class="row-sel" data-key="${entry.key}" aria-label="Selecionar foto"></button>
         <button class="drag-handle">☰</button>
         <img src="${entry.photo}">
         <div class="er-info">
@@ -3017,7 +2579,6 @@ function renderReportBodyInner(){
     };
   });
 
-  main.querySelectorAll('.l3-btn').forEach(btn=>{ btn.onclick = e=>{ e.stopPropagation(); setLayout3(btn.dataset.key, Number(btn.dataset.mode)); }; });
   main.querySelectorAll('.page-break-toggle').forEach(btn=>{
     btn.onclick = async ()=>{
       const key = btn.getAttribute('data-key');
@@ -3111,7 +2672,6 @@ function renderReportBodyInner(){
         .catch(e=> console.error('Erro ao salvar ordem das fotos', e));
     });
   });
-  bindRowMultiSelect(main);
 }
 
 function renderAdd(){
@@ -3132,9 +2692,9 @@ function renderAdd(){
         <datalist id="task-suggestions">
           ${existingTasks.map(t=>`<option value="${escapeHtml(t)}">`).join('')}
         </datalist>
+        <div class="hint">Todas as fotos abaixo serão salvas nesta mesma tarefa.</div>
 
         <label style="margin-top:16px;">Fotos</label>
-        <div id="sel-bar"></div>
         <div id="photo-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;"></div>
         <button class="btn btn-ghost" id="btn-photo">📷 Tirar / escolher fotos (pode selecionar várias)</button>
 
@@ -3151,28 +2711,15 @@ function renderAdd(){
   if(__prefill){ const ft = document.getElementById('f-task'); if(ft) ft.value = __prefill; }
 
   const photoList = document.getElementById('photo-list');
-  const selBar = document.getElementById('sel-bar');
-  if(!state.pendSel) state.pendSel = new Set();
-  let lastPick = null;
-  function updateSelBar(){
-    // tira da seleção fotos que não existem mais
-    [...state.pendSel].forEach(p=>{ if(!state.pendingPhotos.includes(p)) state.pendSel.delete(p); });
-    const n = state.pendSel.size;
-    selBar.classList.toggle('show', n > 0);
-    selBar.innerHTML = n > 0 ? `<span>${n} ${n===1?'foto selecionada':'fotos selecionadas'}${n>1?' · arraste uma delas para mover o grupo':' · selecione mais para mover juntas'}</span><button type="button" id="sel-clear">Limpar</button>` : '';
-    const c = document.getElementById('sel-clear'); if(c) c.onclick = ()=>{ state.pendSel.clear(); renderPhotoList(); };
-  }
   function renderPhotoList(){
     if(state.pendingPhotos.length === 0){
       photoList.innerHTML = '';
-      state.pendSel.clear(); updateSelBar();
       return;
     }
     photoList.innerHTML = state.pendingPhotos.map((p, i)=>`
       <div style="position:relative;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:8px;">
         <img src="${p.dataUrl}" style="display:block;width:100%;max-height:min(55vh,360px);object-fit:contain;background:#eef1f6;border-radius:7px;">
         <div style="position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;">
-          ${state.pendingPhotos.length > 1 ? `<button type="button" class="pick-btn${state.pendSel.has(p)?' on':''}" data-idx="${i}" aria-label="Selecionar foto"></button>` : ''}
           <span style="background:rgba(31,56,100,.9);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:6px 11px;">${i+1}/${state.pendingPhotos.length}</span>
         </div>
         <button class="photo-remove" data-idx="${i}" title="Remover foto" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--border);color:var(--danger);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);">✕</button>
@@ -3188,18 +2735,6 @@ function renderAdd(){
       </div>
     `).join('');
 
-    // seleção de várias fotos (círculo, ou Shift/Ctrl + clique)
-    const pick = (idx, range)=>{
-      const p = state.pendingPhotos[idx];
-      if(range && lastPick !== null && state.pendingPhotos[lastPick]){
-        const a = Math.min(lastPick, idx), b = Math.max(lastPick, idx);
-        for(let j=a;j<=b;j++) state.pendSel.add(state.pendingPhotos[j]);
-      } else if(state.pendSel.has(p)) state.pendSel.delete(p);
-      else state.pendSel.add(p);
-      lastPick = idx;
-      renderPhotoList();
-    };
-    photoList.querySelectorAll('.pick-btn').forEach(b=>{ b.onclick = e=>{ e.stopPropagation(); pick(Number(b.getAttribute('data-idx')), e.shiftKey); }; });
     photoList.querySelectorAll('.phase-btn').forEach(btn=>{
       btn.onclick = ()=>{
         const idx = Number(btn.getAttribute('data-idx'));
@@ -3215,78 +2750,40 @@ function renderAdd(){
     });
     // ----- arrastar para reordenar (segurar a foto e arrastar; no celular, segurar ~0,3 s) -----
     const cards = Array.from(photoList.children);
-    updateSelBar();
     cards.forEach((card, idx)=>{
-      if(state.pendSel.has(state.pendingPhotos[idx])) card.style.outline = '3px solid var(--blue)';
       card.style.cursor = 'grab';
       card.style.userSelect = 'none'; card.style.webkitUserSelect = 'none'; card.style.webkitTouchCallout = 'none';
       card.addEventListener('contextmenu', e=> e.preventDefault());
       const img = card.querySelector('img'); if(img){ img.draggable = false; }
-      let st = null, timer = null, group = false;
+      let st = null, timer = null;
       const begin = ()=>{
         if(!st || st.on) return;
-        group = state.pendSel.has(state.pendingPhotos[idx]) && state.pendSel.size > 1;
-        if(group) cards.forEach((c, j)=>{ if(j!==idx && state.pendSel.has(state.pendingPhotos[j])) c.style.opacity = '.45'; });
         st.on = true; window.__dragPhoto = true;
         try{ card.setPointerCapture(st.id); }catch(e){}
         card.style.zIndex = 50; card.style.opacity = '.92'; card.style.cursor = 'grabbing';
         card.style.boxShadow = '0 10px 28px rgba(0,0,0,.35)'; card.style.transition = 'none';
         if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
       };
-      // alvo = foto mais próxima do ponteiro; 'after' diz se solta depois (true) ou antes (false) dela
-      let dropAfter = false, dropSwap = false;
       const targetAt = (x, y)=>{
-        dropSwap = false;
-        // uma foto só solta EM CIMA de outra: as duas trocam de lugar
-        if(!group){
-          for(let j=0;j<cards.length;j++){
-            if(j===idx) continue;
-            const r = cards[j].getBoundingClientRect();
-            if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom){ dropSwap = true; return j; }
-          }
-        }
-        const r0 = cards[0].getBoundingClientRect();
-        const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
-        let best = -1, bd = 1e9;
         for(let j=0;j<cards.length;j++){
           if(j===idx) continue;
-          if(group && state.pendSel.has(state.pendingPhotos[j])) continue;
           const r = cards[j].getBoundingClientRect();
-          const cx = (r.left+r.right)/2, cy = (r.top+r.bottom)/2;
-          const d = multiCol ? Math.abs(y-cy)*3 + Math.abs(x-cx) : Math.abs(y-cy);
-          if(d < bd){ bd = d; best = j; dropAfter = multiCol ? x > cx : y > cy; }
+          if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return j;
         }
-        return best;
-      };
-      const markDrop = t=>{
-        cards.forEach((c, j)=>{
-          c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : '';
-          c.style.boxShadow = '';
-        });
-        if(t >= 0 && dropSwap){
-          cards[t].style.outline = '3px solid var(--orange)';
-        } else if(t >= 0){
-          const r0 = cards[0].getBoundingClientRect();
-          const multiCol = cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().top - r0.top) < 4;
-          const k = multiCol ? (dropAfter ? '8px 0' : '-8px 0') : (dropAfter ? '0 8px' : '0 -8px');
-          cards[t].style.boxShadow = k + ' 0 0 var(--orange)';
-        }
+        return -1;
       };
       const finish = (commit, x, y)=>{
         clearTimeout(timer);
         if(!st) return;
         const was = st.on; st = null; window.__dragPhoto = false;
-        cards.forEach((c, j)=>{ c.style.outline = state.pendSel.has(state.pendingPhotos[j]) ? '3px solid var(--blue)' : ''; });
+        cards.forEach(c=>{ c.style.outline = ''; });
         if(!was) return;
         const to = commit ? targetAt(x, y) : -1;
-        if(to >= 0 && dropSwap){
-          // uma foto sobre outra: só trocam de posição
-          const a = state.pendingPhotos[idx]; state.pendingPhotos[idx] = state.pendingPhotos[to]; state.pendingPhotos[to] = a;
-        } else if(to >= 0){
-          // solta ENTRE duas fotos: a foto (ou o grupo marcado) entra antes/depois da mais próxima
-          const moved = group ? state.pendSel : new Set([state.pendingPhotos[idx]]);
-          state.pendingPhotos = groupMoveOrder(state.pendingPhotos, moved, state.pendingPhotos[to], dropAfter);
-          if(group) state.pendSel.clear();
+        if(to >= 0){
+          // troca só as duas fotos de lugar; as outras não se mexem
+          const tmp = state.pendingPhotos[idx];
+          state.pendingPhotos[idx] = state.pendingPhotos[to];
+          state.pendingPhotos[to] = tmp;
         }
         renderPhotoList();
       };
@@ -3309,15 +2806,11 @@ function renderAdd(){
         e.preventDefault();
         card.style.transform = `translate(${dx}px, ${dy + (window.scrollY - st.sy)}px)`;
         const t = targetAt(e.clientX, e.clientY);
-        markDrop(t);
+        cards.forEach((c, j)=>{ c.style.outline = (j===t) ? '3px solid var(--blue)' : ''; });
         if(e.clientY < 70) window.scrollBy(0, -14);
         else if(e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
       });
-      card.addEventListener('pointerup', e=>{
-        const wasOn = !!(st && st.on), mod = e.shiftKey || e.ctrlKey || e.metaKey;
-        finish(true, e.clientX, e.clientY);
-        if(!wasOn && mod && !e.target.closest('button,input,select,textarea')) pick(idx, e.shiftKey);
-      });
+      card.addEventListener('pointerup', e=> finish(true, e.clientX, e.clientY));
       card.addEventListener('pointercancel', ()=> finish(false));
     });
     if(!window.__dragPhotoTouchGuard){
@@ -3328,7 +2821,6 @@ function renderAdd(){
     photoList.querySelectorAll('.photo-remove').forEach(btn=>{
       btn.onclick = ()=>{
         const idx = Number(btn.getAttribute('data-idx'));
-        state.pendSel.delete(state.pendingPhotos[idx]);
         state.pendingPhotos.splice(idx, 1);
         renderPhotoList();
       };
@@ -3407,6 +2899,7 @@ function renderEditEntry(){
         <datalist id="task-suggestions">
           ${existingTasks.map(t=>`<option value="${escapeHtml(t)}">`).join('')}
         </datalist>
+        <div class="hint">Digite o nome exato de uma tarefa já existente pra mover esta foto pra ela.</div>
 
         <label>Fase da atividade</label>
         <div class="phase-choice" id="phase-choice">
@@ -3477,11 +2970,13 @@ function renderEditEntry(){
       ${targetPickerHtml()}
       <label>Tarefa no relatório de destino</label>
       <input type="text" id="f-target-task" value="${escapeHtml(entry.task)}">
+      <div class="hint">Se já existir uma tarefa com esse nome no outro relatório, a foto entra no mesmo grupo.</div>
       <label>Ação</label>
       <div class="phase-choice" id="action-choice">
         <button type="button" class="phase-btn active-Durante" data-action="move">Mover</button>
         <button type="button" class="phase-btn" data-action="copy">Copiar</button>
       </div>
+      <div class="hint">"Mover" tira a foto daqui. "Copiar" mantém aqui e também coloca no outro relatório.</div>
       <div class="btn-row">
         <button class="btn btn-danger-ghost" id="btn-move-report">Mover foto para este relatório</button>
       </div>
@@ -3560,11 +3055,13 @@ function renderMoveTaskReport(){
       ${targetPickerHtml()}
       <label>Tarefa no relatório de destino</label>
       <input type="text" id="f-target-task" value="${escapeHtml(task)}">
+      <div class="hint">Se já existir uma tarefa com esse nome no outro relatório, as fotos entram no mesmo grupo.</div>
       <label>Ação</label>
       <div class="phase-choice" id="action-choice">
         <button type="button" class="phase-btn active-Durante" data-action="move">Mover</button>
         <button type="button" class="phase-btn" data-action="copy">Copiar</button>
       </div>
+      <div class="hint">"Mover" tira as fotos daqui. "Copiar" mantém aqui e também coloca no outro relatório.</div>
       <div class="btn-row">
         <button class="btn btn-danger-ghost" id="btn-move-report">Mover ${taskEntries.length} foto${taskEntries.length!==1?'s':''} para este relatório</button>
       </div>
